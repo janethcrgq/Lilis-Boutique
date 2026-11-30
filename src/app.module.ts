@@ -9,9 +9,10 @@ import { PagosModule } from './pagos/pagos.module';
 import { EnviosModule } from './envios/envios.module';
 import { DireccionesModule } from './direcciones/direcciones.module';
 import { ProductosModule } from './productos/productos.module';
+import { ReportesModule } from './reportes/reportes.module';
 
 @Module({
-  imports: [ScheduleModule.forRoot(), PrismaModule, CarritoModule, PedidosModule, PagosModule, EnviosModule, DireccionesModule, ProductosModule],
+  imports: [ScheduleModule.forRoot(), PrismaModule, CarritoModule, PedidosModule, PagosModule, EnviosModule, DireccionesModule, ProductosModule, ReportesModule],
   controllers: [AppController],
   providers: [AppService],
 })

@@ -285,6 +285,7 @@ async function crearPedido(datos: PedidoDePrueba): Promise<number> {
         monto: subtotal + costoEnvio,
         metodo: p.metodo,
         estadoPago: p.estadoPago,
+        fechaAprobacion: p.estadoPago === 'APROBADO' ? fecha : null,
       },
     });
     if (p.metodo === 'TARJETA') {

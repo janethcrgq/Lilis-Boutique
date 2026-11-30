@@ -19,6 +19,7 @@
   14. Tablas y pestanas
   15. Pie
   16. Celular y tablet
+  17. Reporte de ingresos (panel de la Duena)
 */
 
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap');
@@ -1457,4 +1458,276 @@ td {
 
 .campo .nota-error:empty {
   display: none;
+}
+
+
+/* ========== 17. Reporte de ingresos (panel de la Duena) ========== */
+
+/* Fila de arriba: Dia/Semana/Mes/Rango, fechas y botones */
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 36px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.periodo .rotulo {
+  margin-bottom: 8px;
+}
+
+.periodo .campo {
+  position: relative;
+  min-width: 190px;
+  margin: 0;
+}
+
+/* El error va debajo del campo sin mover los botones */
+.periodo .campo .ayuda {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  white-space: nowrap;
+}
+
+.periodo .btn {
+  height: 44px;
+}
+
+.periodo .imprimir {
+  margin-left: auto;
+}
+
+/* Botones pegados: el elegido en negro */
+.seg {
+  display: flex;
+}
+
+.seg button {
+  margin-left: -1px;
+  padding: 10px 18px;
+  border: 1px solid #D4D4D4;
+  background: var(--color-blanco);
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--color-negro);
+}
+
+.seg button.sel {
+  position: relative;
+  background: var(--color-negro);
+  border-color: var(--color-negro);
+  color: var(--color-blanco);
+}
+
+/* Total, pedidos y promedio */
+.kpis {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.kpis .caja,
+.par .caja {
+  margin-bottom: 0;
+}
+
+.kpi {
+  padding: 24px 28px;
+}
+
+.kpi .cifra {
+  margin: 6px 0 4px;
+  font-family: var(--letra-titulos);
+  font-variant-numeric: lining-nums;
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--color-negro);
+}
+
+.kpi .cifra.grande {
+  font-size: 40px;
+}
+
+/* Dos cajas lado a lado */
+.par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.par .cabeza {
+  margin-bottom: 12px;
+}
+
+/* Barra del porcentaje de cada forma de pago */
+.barra-h {
+  height: 8px;
+  margin: 6px 0 14px;
+  background: var(--color-fondo-gris);
+}
+
+.barra-h i {
+  display: block;
+  height: 100%;
+  background: var(--color-morado-claro);
+}
+
+.barra-h i.tono-2 {
+  background: #A98BD8;
+}
+
+.barra-h i.tono-3 {
+  background: #D3C4EE;
+}
+
+/* Grafica de barras por dia */
+.grafica {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 180px;
+  margin-top: 18px;
+  border-bottom: 1px solid var(--color-negro);
+}
+
+.grafica div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+}
+
+.grafica i {
+  display: block;
+  width: 100%;
+  background: var(--color-morado-claro);
+}
+
+/* Dia sin ingresos: solo una linea punteada */
+.grafica i.cero {
+  height: 0;
+  border-top: 1px dashed var(--color-gris-claro);
+  background: none;
+}
+
+.grafica b {
+  margin-bottom: 4px;
+  font-family: var(--letra-numeros);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ejes {
+  display: flex;
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.grafica div,
+.ejes span {
+  min-width: 0;
+}
+
+.ejes span {
+  flex: 1;
+  overflow: visible;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 10px;
+  color: var(--color-gris);
+}
+
+td.der,
+th.der {
+  text-align: right;
+}
+
+/* Las tarjetas de pedidos solo se ven en el celular */
+.tarjetas-pedidos {
+  display: none;
+}
+
+.tarjetas-pedidos .caja {
+  margin-bottom: 10px;
+  padding: 14px 16px;
+}
+
+.tarjetas-pedidos .fila {
+  padding: 2px 0;
+}
+
+/* Periodo sin ingresos (2.2.3), junto al total en $0.00 */
+.sin-ingresos {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.solo-impresion {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .kpis,
+  .par {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .periodo .imprimir {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .seg button {
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+
+  .periodo .campo,
+  .periodo .btn {
+    width: 100%;
+  }
+
+  .tabla-pedidos {
+    display: none;
+  }
+
+  .tarjetas-pedidos {
+    display: block;
+  }
+}
+
+/* 2.2.4: al imprimir solo queda el reporte */
+@media print {
+  .barra,
+  .pie,
+  .periodo,
+  #avisos,
+  #btn-reintentar {
+    display: none !important;
+  }
+
+  .solo-impresion {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .caja {
+    break-inside: avoid;
+  }
 }

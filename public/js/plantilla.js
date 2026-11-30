@@ -90,6 +90,30 @@ function cabeceraClienta(navActivo) {
   </header>`;
 }
 
+// Menu del panel. "Reportes" solo le sale a la Duena (2.2.5 del reporte de ingresos).
+// La opcion activa sale del <body data-nav="REPORTES">; si no hay, es PAGOS.
+function menuPanel() {
+  const activo = document.body.dataset.nav || 'PAGOS';
+  const opciones = [
+    { nombre: 'PEDIDOS' },
+    { nombre: 'PAGOS', url: 'boutique.html' },
+    { nombre: 'ENVÍOS' },
+    { nombre: 'CATÁLOGO' },
+  ];
+  if (idPersonal() === 1) {
+    opciones.push({ nombre: 'REPORTES', url: 'reporteIngresos.html' });
+  }
+  const enlaces = opciones
+    .map((o) => {
+      if (!o.url) {
+        return `<span>${o.nombre}</span>`;
+      }
+      return `<a href="${o.url}"${o.nombre === activo ? ' class="activo"' : ''}>${o.nombre}</a>`;
+    })
+    .join('');
+  return `<nav class="nav">${enlaces}</nav>`;
+}
+
 function cabeceraPanel() {
   const actual = PERSONAL.find((p) => p.id === idPersonal()) || PERSONAL[0];
   const opciones = PERSONAL.map(
@@ -98,7 +122,7 @@ function cabeceraPanel() {
   return `
   <header class="barra">
     <a class="logo" href="boutique.html">${icono('mariposa')}<span><b>LILI'S</b><small>BOUTIQUE · PANEL</small></span></a>
-    <nav class="nav"><span>PEDIDOS</span><a class="activo" href="boutique.html">PAGOS</a><span>ENVÍOS</span><span>CATÁLOGO</span></nav>
+    ${menuPanel()}
     <div class="iconos">
       <span class="sesion"><i>${actual.nombre[0]}</i>
         <label><small>Entrar como</small><select id="selector-personal">${opciones}</select></label></span>
@@ -202,11 +226,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.insertAdjacentHTML('beforeend', pie());
 
   if (esPanel) {
-    // Solo cambia la inicial de quien usa el panel (Duena o Vendedora).
+    // Cambia la inicial y el menu de quien usa el panel (Duena o Vendedora).
     document.getElementById('selector-personal').addEventListener('change', (e) => {
       const persona = PERSONAL.find((p) => p.id === Number(e.target.value));
       document.querySelector('.sesion i').textContent = persona.nombre[0];
       localStorage.setItem('lb.idPersonal', e.target.value);
+      document.querySelector('.barra .nav').outerHTML = menuPanel();
     });
   } else {
     // Cambiar de clienta borra lo que llevaba la anterior.

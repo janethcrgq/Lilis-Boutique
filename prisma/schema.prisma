@@ -231,6 +231,7 @@ model Pago {
   idPedido          Int
   monto             Decimal            @db.Decimal(10, 2)
   fecha             DateTime           @default(now())
+  fechaAprobacion   DateTime?
   estadoPago        EstadoPago         @default(PENDIENTE)
   metodo            FormaPago
   pedido            Pedido             @relation(fields: [idPedido], references: [idPedido])

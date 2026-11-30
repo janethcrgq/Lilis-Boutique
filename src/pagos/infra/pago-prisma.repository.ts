@@ -159,7 +159,8 @@ export class PagoPrismaRepository implements PagoRepository {
       }
       const pago = await tx.pago.update({
         where: { idPago },
-        data: { estadoPago: 'APROBADO' },
+        // El reporte de ingresos cuenta el pago en esta fecha.
+        data: { estadoPago: 'APROBADO', fechaAprobacion: new Date() },
       });
       await tx.pedido.update({
         where: { idPedido: pago.idPedido },

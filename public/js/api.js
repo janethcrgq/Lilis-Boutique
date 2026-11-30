@@ -16,7 +16,9 @@ function idCliente() {
 //   error.error   nombre del error del service, por ejemplo 'FueraDeZonaError'
 //   error.message texto para la clienta
 async function api(metodo, url, datos) {
-  const opciones = { method: metodo, headers: { 'x-id-cliente': String(idCliente()) } };
+  // En el panel va el id de quien lo usa (Duena o Vendedora), no el de la clienta.
+  const id = document.body.hasAttribute('data-panel') ? idPersonal() : idCliente();
+  const opciones = { method: metodo, headers: { 'x-id-cliente': String(id) } };
   if (datos instanceof FormData) {
     opciones.body = datos;
   } else if (datos) {
