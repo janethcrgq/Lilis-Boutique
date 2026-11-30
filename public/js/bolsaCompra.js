@@ -76,7 +76,7 @@ function pintar() {
   document.getElementById('cuantas').textContent = texto;
   document.getElementById('cuantas-resumen').textContent = texto;
   document.getElementById('subtotal').textContent = pesos(carrito.subtotal);
-  document.getElementById('total').textContent = pesos(carrito.subtotal);
+  document.getElementById('total').innerHTML = pesosGrande(carrito.subtotal);
 
   // 02-C: mientras haya una prenda marcada no se puede proceder.
   const hayError = carrito.detalles.some((d) => {

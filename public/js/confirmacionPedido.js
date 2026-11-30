@@ -157,7 +157,7 @@ function pintarCalculo(totalPrendas) {
   txtTextoEnvio.textContent =
     estado.entrega.metodoEntrega === 'DOMICILIO' ? 'a domicilio' : 'recoger';
   txtEnvio.textContent = costoEnvio > 0 ? pesos(costoEnvio) : 'Gratis';
-  txtTotal.textContent = pesos(total);
+  txtTotal.innerHTML = pesosGrande(total);
 }
 
 function mostrarPantallaVencida() {

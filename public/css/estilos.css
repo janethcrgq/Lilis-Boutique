@@ -564,6 +564,16 @@ h3,
   color: var(--color-negro);
 }
 
+/* El $ de la letra de titulos parece euro: va con la letra normal.
+   Lo pone pesosGrande() de api.js */
+.signo,
+.total .signo {
+  margin-right: 2px;
+  font-family: var(--letra-texto);
+  font-weight: 400;
+  font-size: .85em;
+}
+
 
 /* ========== 8. Botones y enlaces ========== */
 

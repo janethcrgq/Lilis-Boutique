@@ -141,7 +141,7 @@ function resumen(tipo) {
 
   const etiqueta = tipo === 'pagado' ? 'Total pagado' : 'Total';
   const tachado = tipo === 'cancelado' ? ' class="tachado"' : '';
-  html += `<div class="total"><strong>${etiqueta.toUpperCase()}</strong><span${tachado}>${pesos(datos.total)}</span></div>`;
+  html += `<div class="total"><strong>${etiqueta.toUpperCase()}</strong><span${tachado}>${pesosGrande(datos.total)}</span></div>`;
   return html;
 }
 

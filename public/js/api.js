@@ -72,6 +72,12 @@ function pesos(n) {
   return '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+// Para las cifras grandes (TOTAL, reporte): el $ de la letra de titulos
+// parece euro, asi que va en un span con la letra normal. Usar con innerHTML.
+function pesosGrande(n) {
+  return `<span class="signo">$</span>${pesos(n).slice(1)}`;
+}
+
 // talla('T25_5') -> '25.5', talla('UNITALLA') -> 'Unitalla'
 function talla(t) {
   if (t === 'UNITALLA') {

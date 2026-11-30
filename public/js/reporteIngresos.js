@@ -151,7 +151,7 @@ async function generar() {
 function pintarReporte(r) {
   document.getElementById('periodo-texto').textContent = textoPeriodo(r);
   mostrar('reporte', true);
-  document.getElementById('total').textContent = pesos(r.total);
+  document.getElementById('total').innerHTML = pesosGrande(r.total);
   document.getElementById('total-meta').textContent =
     r.pedidosPagados === 1 ? '1 pedido pagado' : `${r.pedidosPagados} pedidos pagados`;
 
@@ -166,10 +166,10 @@ function pintarReporte(r) {
   mostrar('kpi-promedio', true);
 
   document.getElementById('pedidos').textContent = r.pedidosPagados;
-  document.getElementById('promedio').textContent = pesos(r.promedio);
+  document.getElementById('promedio').innerHTML = pesosGrande(r.promedio);
   document.getElementById('prendas').textContent = pesos(r.ventaPrendas);
   document.getElementById('envios').textContent = pesos(r.costosEnvio);
-  document.getElementById('total-2').textContent = pesos(r.total);
+  document.getElementById('total-2').innerHTML = pesosGrande(r.total);
 
   document.getElementById('formas').innerHTML = r.porFormaPago
     .map(

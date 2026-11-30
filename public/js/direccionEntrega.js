@@ -232,7 +232,7 @@ function pintarTotales() {
 
   if (estado.subtotal !== null) {
     document.getElementById('subtotal').textContent = pesos(estado.subtotal);
-    document.getElementById('total').textContent = pesos(estado.subtotal + envio);
+    document.getElementById('total').innerHTML = pesosGrande(estado.subtotal + envio);
   }
 }
 

@@ -138,7 +138,7 @@ function pintarResumen() {
   if (typeof pesos === 'function') {
     if (txtSubtotal) txtSubtotal.textContent = pesos(subtotal);
     if (txtEnvio) txtEnvio.textContent = costoEnvio > 0 ? pesos(costoEnvio) : 'Gratis';
-    if (txtTotal) txtTotal.textContent = pesos(total);
+    if (txtTotal) txtTotal.innerHTML = pesosGrande(total);
   }
 }
 
