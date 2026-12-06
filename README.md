@@ -1,124 +1,101 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Lili's Boutique
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Tienda en línea de Lili's Boutique (Cd. Obregón, Sonora). El proyecto tiene dos partes,
+cada una con su propio `package.json`:
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+| Carpeta     | Qué es                                                         | Puerto |
+|-------------|----------------------------------------------------------------|--------|
+| `backend/`  | API REST en NestJS 12 + Prisma 6 + MySQL                       | 3000   |
+| `frontend/` | Página web en React 19 + Vite (React Router para las pantallas) | 5173   |
 
-## Description
+El frontend llama a la API del backend. La persona que usa la página se identifica con el
+header `x-id-cliente` (se elige en "Entrar como" de la cabecera).
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Requisitos
 
-## Project setup
+- Node.js 20 o más nuevo
+- MySQL con la base `lilis_boutique` creada
+
+## Backend
 
 ```bash
-$ npm install
+cd backend
+npm install
+cp .env.example .env        # y pon tu usuario y contraseña de MySQL
+npx prisma migrate deploy   # crea las tablas
+npm run seed                # datos de prueba (clientas, productos, pedidos)
+npm run start:dev           # http://localhost:3000
 ```
 
-## Compile and run the project
+Variables del `.env`:
+
+- `DATABASE_URL`: conexión a MySQL.
+- `PORT`: puerto de la API (3000).
+- `FRONTEND_URL`: dirección del frontend al que se le permite llamar a la API (CORS).
+  Si no se pone, se usa `http://localhost:5173`.
+- `BANCO_BOUTIQUE` y `CLABE_BOUTIQUE`: datos que ve la clienta al pagar con transferencia.
+
+Pruebas:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm test          # pruebas unitarias (44)
+npm run test:e2e  # prueba e2e (necesita la base de datos)
 ```
 
-## Run tests
+Las imágenes de productos y los comprobantes se guardan en `backend/uploads/` y la API los
+sirve en `http://localhost:3000/uploads/...`.
+
+## Frontend
+
+Con el backend encendido:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cd frontend
+npm install
+npm run dev       # http://localhost:5173
 ```
 
-## Deployment
+Si el backend está en otra dirección, crea `frontend/.env` (ver `.env.example`):
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```
+VITE_API_URL=http://localhost:3000
+```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Otros comandos:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm test          # pruebas del formulario de dirección (3)
+npm run build     # versión para publicar en frontend/dist
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Pantallas
 
-## Observability
+Clientas (proceso de compra):
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+| Ruta                | Pantalla                                      |
+|---------------------|-----------------------------------------------|
+| `/catalogo`         | Catálogo (`?categoria=Vestidos` para filtrar) |
+| `/bolsa`            | Bolsa de compra                               |
+| `/entrega`          | Dirección o recoger en boutique               |
+| `/pago`             | Método de pago                                |
+| `/confirmacion`     | Confirmación del pedido                       |
+| `/pedidos/:id`      | Estado del pedido, pago y comprobante         |
+| `/mis-pedidos`      | Mis pedidos                                   |
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+Panel de la boutique (Dueña y Vendedora):
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+| Ruta                       | Pantalla                                   |
+|----------------------------|--------------------------------------------|
+| `/panel/pagos`             | Aprobar transferencias y cobrar con folio  |
+| `/panel/reporte`           | Reporte de ingresos (solo la Dueña)        |
+| `/panel/catalogo`          | Catálogo de productos (solo la Dueña)      |
+| `/panel/productos/nuevo`   | Agregar producto                           |
+| `/panel/productos/:id`     | Editar producto                            |
 
-To add it to this project:
+### Usuarios de prueba (después de `npm run seed`)
 
-```bash
-$ npm install @nestjs/observe
-```
+- Clientas: María López (3), Sofía Ramírez (4), Daniela Torres (5).
+- Panel: Ana Lilia Hermosillo, Dueña (1); Liliana Valdez, Vendedora (2).
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/overview) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Tarjetas de prueba: cualquier número válido es aprobado; si termina en `0002` el banco lo
+rechaza y si termina en `0119` la pasarela no responde.
