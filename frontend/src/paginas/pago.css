@@ -1,0 +1,27 @@
+/* Metodo de pago y confirmacion (antes el <style> de metodoPago.html y confirmacionPedido.html). */
+.pagina-pago .marca {
+  opacity: 0.3;
+  transition: opacity 0.2s, background-color 0.2s;
+  border: 1px solid #D4D4D4;
+  padding: 1px 6px;
+  font: 500 9px var(--mono, monospace);
+  color: var(--gris, #666);
+}
+.pagina-pago .marca.activa {
+  opacity: 1;
+  background-color: #000;
+  color: #fff;
+  font-weight: bold;
+}
+.pagina-pago .deshabilitado {
+  opacity: 0.5;
+  pointer-events: none;
+  background-color: #f2f2f2;
+}
+
+.pagina-confirmacion .caja { border: 1px solid var(--linea, #E7E7E7); padding: 28px; margin-bottom: 24px; }
+.pagina-confirmacion .caja.lila { background: var(--info-bg, #F5F2FD); border-color: var(--lila-2, #DED6F5); }
+.pagina-confirmacion .circulo { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 20px; }
+.pagina-confirmacion .circulo.ok { background: var(--ok-bg, #EDF7F1); color: var(--ok, #1F6B45); }
+.pagina-confirmacion .circulo.error { background: var(--error-bg, #FDF1EF); color: var(--error, #A8261B); }
+.pagina-confirmacion .btn.cargando { opacity: 0.7; pointer-events: none; }
