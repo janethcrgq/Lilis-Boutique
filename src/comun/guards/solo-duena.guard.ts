@@ -9,6 +9,7 @@ import type { UsuarioRepository } from '../../usuarios/dominio/usuario.repositor
 import { USUARIO_REPOSITORY } from '../../usuarios/usuarios.tokens';
 
 // REGLA (requerimiento 3.1 y 2.2.5): solo la Duena entra.
+// Lo usan el Reporte de Ingresos y Administrar Catalogo.
 // Mientras no existe Iniciar Sesion (C2), el panel manda el id de quien lo
 // usa en el header x-id-cliente. Cuando haya sesion, solo cambia esto.
 @Injectable()
@@ -30,7 +31,7 @@ export class SoloDuenaGuard implements CanActivate {
     }
     if (rol !== 'DUENA') {
       throw new ForbiddenException(
-        'Solo la Dueña puede ver el reporte de ingresos',
+        'Solo la Dueña puede usar esta parte del panel',
       );
     }
     return true;

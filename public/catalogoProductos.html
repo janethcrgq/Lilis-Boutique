@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de productos · Lili's Boutique</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/plantilla.js" defer></script>
+  <script src="js/catalogoProductos.js" defer></script>
+</head>
+<!-- CU Administrar Catalogo de Productos (solo la Duena). Pantallas 09-A, 09-C, 09-D, 09-F, 09-G y 09-H del prototipo -->
+<body data-panel data-nav="CATÁLOGO">
+<main>
+  <section id="vista-catalogo">
+    <h1>Catálogo de productos</h1>
+    <p class="sub" id="resumen">&nbsp;</p>
+
+    <div id="avisos"></div>
+    <button type="button" class="btn sec chico oculto" id="btn-reintentar">Volver a intentar</button>
+
+    <!-- Flujo 2.2.3: buscar y filtrar -->
+    <form id="herramientas" class="periodo herramientas" role="search" novalidate>
+      <div class="campo buscador">
+        <label for="buscar">Buscar</label>
+        <input id="buscar" type="search" placeholder="Nombre del producto…" autocomplete="off" maxlength="100">
+      </div>
+      <div>
+        <p class="rotulo">Categoría</p>
+        <div class="seg" id="filtro-categorias">
+          <button type="button" class="sel" data-categoria="">Todas</button>
+        </div>
+      </div>
+      <!-- Paso 3 -->
+      <a class="btn chico agregar" href="formularioProducto.html">+ Agregar producto</a>
+    </form>
+
+    <div class="kpis">
+      <div class="caja lila kpi">
+        <p class="rotulo">Productos</p>
+        <p class="cifra grande" id="kpi-productos">0</p>
+        <p class="meta" id="kpi-productos-meta"></p>
+      </div>
+      <div class="caja kpi">
+        <p class="rotulo">Variantes</p>
+        <p class="cifra" id="kpi-variantes">0</p>
+        <p class="meta">Combinaciones de talla y color</p>
+      </div>
+      <div class="caja kpi">
+        <p class="rotulo">Piezas en existencia</p>
+        <p class="cifra" id="kpi-piezas">0</p>
+        <p class="meta" id="kpi-piezas-meta"></p>
+      </div>
+    </div>
+
+    <!-- Paso 2 -->
+    <div class="caja">
+      <div class="cabeza"><h2>Productos</h2><span class="meta" id="filtro-texto">Ordenados por nombre</span></div>
+      <table class="tabla-catalogo" id="tabla">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th class="ocultar-movil">Categoría</th>
+            <th>Precio</th>
+            <th class="ocultar-movil">Variantes</th>
+            <th>Existencia</th>
+            <th class="der">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="filas"></tbody>
+      </table>
+      <div id="sin-resultados" class="sin-resultados oculto">
+        <h2>No se encontraron productos</h2>
+        <p class="meta" id="sin-resultados-texto">Prueba con otro nombre o elige otra categoría.</p>
+        <button type="button" class="btn sec chico" id="btn-limpiar">Limpiar búsqueda</button>
+      </div>
+      <div class="pie-tabla"><p class="meta" id="conteo"></p></div>
+    </div>
+  </section>
+
+  <!-- Requerimiento 3.1: el guard del backend respondio 403 -->
+  <div id="sin-permiso" class="vacio-box oculto">
+    <div class="circulo error" id="ico-candado"></div>
+    <h1>Solo la Dueña puede administrar el catálogo</h1>
+    <p class="meta">Si necesitas cambiar un producto, pídeselo a Ana Lilia.</p>
+    <a class="btn sec" style="width:260px" href="boutique.html">Volver al panel</a>
+  </div>
+
+  <!-- Flujos 2.2.2 (confirmar) y 2.2.7 (producto con pedidos) -->
+  <div id="modal" class="modal-fondo oculto" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal">
+      <p class="rotulo" id="modal-etiqueta"></p>
+      <h2 id="modal-titulo"></h2>
+      <div class="producto-celda" id="modal-producto"></div>
+      <p class="texto" id="modal-texto"></p>
+      <div class="botones-modal">
+        <button type="button" class="btn sec chico" id="modal-cancelar">Cancelar</button>
+        <button type="button" class="btn chico peligro" id="modal-aceptar">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
