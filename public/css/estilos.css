@@ -1741,3 +1741,324 @@ th.der {
     break-inside: avoid;
   }
 }
+
+
+/* ========== 18. Administrar catalogo (panel de la Duena) ========== */
+
+/* Barra de busqueda, filtro por categoria y boton de agregar */
+.herramientas .buscador {
+  min-width: 280px;
+}
+
+.herramientas .agregar {
+  margin-left: auto;
+  text-decoration: none;
+}
+
+/* Tabla de productos y de variantes */
+.tabla-catalogo td,
+.tabla-variantes td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.producto-celda {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.miniatura .foto {
+  width: 40px;
+  height: 45px;
+  flex: none;
+}
+
+.miniatura .foto svg {
+  width: 24px;
+  height: 24px;
+}
+
+.miniatura.chica .foto {
+  width: 32px;
+  height: 36px;
+}
+
+.dos-lineas b {
+  display: block;
+  font-weight: 500;
+}
+
+.dos-lineas small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--color-gris);
+}
+
+.existencia-poca {
+  color: var(--color-alerta);
+}
+
+.agotado {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--color-error);
+}
+
+.acciones-tabla {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  white-space: nowrap;
+}
+
+.accion {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  color: var(--color-negro);
+  cursor: pointer;
+}
+
+.accion.peligro {
+  color: #B3312C;
+}
+
+tr.resaltada td {
+  background: var(--color-ok-fondo);
+}
+
+tr.repetida td {
+  background: var(--color-error-fondo);
+}
+
+/* Flujo 2.2.3: busqueda sin resultados */
+.sin-resultados {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 0;
+  text-align: center;
+}
+
+.pie-tabla {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+}
+
+/* Ventana de confirmacion para eliminar (flujos 2.2.2 y 2.2.7) */
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(18, 18, 18, .45);
+}
+
+.modal-fondo.oculto {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 500px;
+  padding: 32px 36px;
+  background: var(--color-blanco);
+  border: 1px solid var(--color-linea);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .18);
+}
+
+.modal h2 {
+  margin: 6px 0 18px;
+  font-size: 26px;
+}
+
+.modal .rotulo.peligro {
+  color: var(--color-error);
+}
+
+.modal .rotulo.alerta {
+  color: var(--color-alerta);
+}
+
+.modal .producto-celda {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  background: var(--color-fondo-gris);
+}
+
+.modal p.texto {
+  line-height: 1.5;
+}
+
+.botones-modal {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn.peligro {
+  background: #B3312C;
+}
+
+/* Formulario de producto */
+.producto-cols {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 24px;
+  align-items: start;
+}
+
+.campo textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.vista-previa .foto {
+  height: 196px;
+  margin: 16px 0 12px;
+}
+
+.vista-previa .foto svg {
+  width: 72px;
+  height: 72px;
+}
+
+.previa-nombre {
+  font-family: var(--letra-titulos);
+  font-size: 17px;
+  color: var(--color-negro);
+}
+
+.tabla-variantes input {
+  width: 90px;
+  padding: 4px 0 6px;
+  border: 0;
+  border-bottom: 1px solid #CFCFCF;
+  background: transparent;
+  font-family: var(--letra-numeros);
+  color: var(--color-negro);
+  outline: none;
+}
+
+.tabla-variantes input.con-error {
+  border-bottom: 1.5px solid var(--color-error);
+}
+
+.color-celda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sin-variantes {
+  margin-top: 12px;
+  padding: 28px;
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+  text-align: center;
+}
+
+.nueva-variante {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding-top: 24px;
+}
+
+.nueva-variante .campo {
+  margin: 0;
+}
+
+.nueva-variante .imagen-campo {
+  flex: 1;
+  min-width: 220px;
+}
+
+.campo label.subir-imagen {
+  margin-bottom: 0;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.subir-imagen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid #CFCFCF;
+  font-size: 13px;
+  color: var(--color-gris-claro);
+  cursor: pointer;
+}
+
+.subir-imagen.lista {
+  color: var(--color-negro);
+}
+
+.campo.error .subir-imagen {
+  border-bottom: 1.5px solid var(--color-error);
+}
+
+.cambiar-imagen {
+  font-size: 12px;
+  color: var(--color-gris);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.error-variantes {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--color-error);
+}
+
+.error-variantes:empty {
+  display: none;
+}
+
+.acciones-form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.acciones-form .btn {
+  height: 44px;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .producto-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .herramientas .agregar {
+    margin-left: 0;
+  }
+
+  .herramientas .buscador {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .tabla-catalogo .ocultar-movil {
+    display: none;
+  }
+}

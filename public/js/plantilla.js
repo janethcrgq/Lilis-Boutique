@@ -90,17 +90,19 @@ function cabeceraClienta(navActivo) {
   </header>`;
 }
 
-// Menu del panel. "Reportes" solo le sale a la Duena (2.2.5 del reporte de ingresos).
+// Menu del panel. "Catálogo" y "Reportes" solo tienen enlace para la Duena
+// (requerimiento 3.1 de Administrar Catalogo y 2.2.5 del reporte de ingresos).
 // La opcion activa sale del <body data-nav="REPORTES">; si no hay, es PAGOS.
 function menuPanel() {
   const activo = document.body.dataset.nav || 'PAGOS';
+  const esDuena = idPersonal() === 1;
   const opciones = [
     { nombre: 'PEDIDOS' },
     { nombre: 'PAGOS', url: 'boutique.html' },
     { nombre: 'ENVÍOS' },
-    { nombre: 'CATÁLOGO' },
+    { nombre: 'CATÁLOGO', url: esDuena ? 'catalogoProductos.html' : undefined },
   ];
-  if (idPersonal() === 1) {
+  if (esDuena) {
     opciones.push({ nombre: 'REPORTES', url: 'reporteIngresos.html' });
   }
   const enlaces = opciones
