@@ -1,0 +1,49 @@
+/* Catalogo de la tienda (antes el <style> de catalogo.html). */
+.pagina-catalogo .catalogo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.pagina-catalogo .tarjeta { display: flex; flex-direction: column; }
+.pagina-catalogo .tarjeta .foto { height: 300px; background: linear-gradient(160deg, #F4F1FA, #E3DCF2); display: grid; place-items: center; color: #8C7AB6; position: relative; overflow: hidden; }
+.pagina-catalogo .tarjeta .foto svg { width: 46%; height: 46%; }
+.pagina-catalogo .tarjeta .foto img { width: 100%; height: 100%; object-fit: cover; }
+.pagina-catalogo .tarjeta h3 { margin-top: 14px; font-size: 17px; }
+.pagina-catalogo .tarjeta .precio { text-align: left; margin-top: 2px; font: 500 15px var(--mono, monospace); color: var(--tinta, #121212); }
+
+.pagina-catalogo .chips { display: flex; gap: 6px; margin: 12px 0 0; flex-wrap: wrap; align-items: center; }
+.pagina-catalogo .chip { border: 1px solid #D4D4D4; padding: 4px 10px; font-size: 11px; cursor: pointer; transition: all 0.2s; user-select: none; }
+.pagina-catalogo .chip.sel { border-color: var(--tinta, #121212); background: var(--tinta, #121212); color: #fff; }
+.pagina-catalogo .chip.agotado { color: #BDBDBD; text-decoration: line-through; background: var(--suave, #F8F8F8); border-color: #E5E5E5; pointer-events: none; }
+
+.pagina-catalogo .color { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #CCC; cursor: pointer; transition: all 0.2s; }
+.pagina-catalogo .color.sel { outline: 1.5px solid var(--tinta, #121212); outline-offset: 2px; }
+
+.pagina-catalogo .existencia { font-size: 12px; color: var(--gris, #727272); margin: 10px 0 14px; flex-grow: 1; }
+.pagina-catalogo .existencia.poca { color: var(--alerta, #8A5A00); font-weight: 500; }
+.pagina-catalogo .sello { position: absolute; top: 12px; left: 12px; background: #fff; font: 600 10px var(--sans, sans-serif); letter-spacing: .1em; text-transform: uppercase; padding: 4px 8px; color: var(--tinta, #121212); z-index: 1; }
+
+.pagina-catalogo .filtros { display: flex; gap: 8px; margin: 20px 0 32px; }
+.pagina-catalogo .filtros span { border: 1px solid #D4D4D4; padding: 8px 16px; font-size: 12px; letter-spacing: .06em; cursor: pointer; transition: all 0.2s; }
+.pagina-catalogo .filtros span.sel { background: var(--tinta, #121212); color: #fff; border-color: var(--tinta, #121212); }
+
+.pagina-catalogo .btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--tinta, #121212); color: #fff; height: 48px; padding: 0 32px; font: 500 12px var(--sans, sans-serif); letter-spacing: .12em; text-transform: uppercase; border: 0; width: 100%; cursor: pointer; transition: background 0.2s; }
+.pagina-catalogo .btn:hover { background: #333; }
+.pagina-catalogo .btn.ok { background: var(--ok, #1F6B45); }
+.pagina-catalogo .btn:disabled { background: #BDBDBD; cursor: not-allowed; }
+
+/* Notificaciones Toast de Agregado a la Bolsa */
+.pagina-catalogo .toast-container { position: fixed; top: 88px; right: 64px; z-index: 100; display: flex; flex-direction: column; gap: 12px; }
+.pagina-catalogo .toast { width: 360px; background: var(--tinta, #121212); color: #fff; padding: 16px 18px; display: grid; grid-template-columns: 48px 1fr; gap: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.18); font-size: 13px; animation: slideIn 0.3s ease-out forwards; }
+.pagina-catalogo .toast.saliendo { animation: fadeOut 0.3s ease-in forwards; }
+.pagina-catalogo .toast .foto-toast { height: 60px; background: #333; display: grid; place-items: center; color:#fff; }
+.pagina-catalogo .toast .foto-toast svg { width: 24px; height: 24px; }
+.pagina-catalogo .toast small { color: #BDBDBD; display: block; margin-top: 2px; }
+.pagina-catalogo .toast a { color: #fff; text-decoration: underline; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; display: inline-block; margin-top: 8px; cursor: pointer; }
+
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+@media (max-width: 900px) {
+  .pagina-catalogo .catalogo { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .pagina-catalogo .tarjeta .foto { height: 200px; }
+  .pagina-catalogo .filtros { flex-wrap: wrap; }
+  .pagina-catalogo .toast-container { left: 16px; right: 16px; }
+  .pagina-catalogo .toast { width: auto; }
+}

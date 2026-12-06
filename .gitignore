@@ -1,8 +1,8 @@
 # compiled output
 
-/dist
-/node_modules
-/build
+dist
+node_modules
+build
 
 # TypeScript build cache
 *.tsbuildinfo
@@ -20,8 +20,8 @@ lerna-debug.log*
 .DS_Store
 
 # Tests
-/coverage
-/.nyc_output
+coverage
+.nyc_output
 
 # IDEs and editors
 /.idea
@@ -59,8 +59,8 @@ pids
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
-/generated/prisma
+generated/prisma
 
 .env
-uploads/*
-!uploads/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
