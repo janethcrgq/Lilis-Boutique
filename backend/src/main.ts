@@ -9,8 +9,15 @@ import { DominioExceptionFilter } from './comun/filtros/dominio.filter';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Capa de Presentacion: las paginas .html, css y js de public/.
-  app.useStaticAssets(join(process.cwd(), 'public'));
+  // El frontend (React, carpeta frontend/) corre aparte y llama a esta API.
+  // FRONTEND_URL puede traer varias direcciones separadas por coma.
+  app.enableCors({
+    origin: (process.env.FRONTEND_URL ?? 'http://localhost:5173')
+      .split(',')
+      .map((url) => url.trim()),
+    allowedHeaders: ['Content-Type', 'x-id-cliente'],
+  });
+
   // Imagenes y comprobantes subidos.
   app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads' });
 
