@@ -1,18 +1,55 @@
 // Cabecera, pasos 01-04 y pie de todas las paginas (antes public/js/plantilla.js).
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Icono } from './Comunes.jsx';
-import { CLIENTAS, PERSONAL, useSesion } from '../lib/sesion.jsx';
+import { NOMBRES_ROL, useSesion } from '../lib/sesion.jsx';
 import { leer } from '../lib/almacen.js';
+
+// ---------- Sesion en la cabecera ----------
+// Con sesion: inicial, nombre y "Salir". Sin sesion: "Iniciar sesión".
+function SesionEnCabecera({ detalle }) {
+  const { usuario, cerrarSesion } = useSesion();
+  const { pathname, search } = useLocation();
+
+  if (!usuario) {
+    const volver = pathname === '/iniciar-sesion' ? '' : `?volver=${encodeURIComponent(pathname + search)}`;
+    return (
+      <Link className="entrar" to={`/iniciar-sesion${volver}`}>
+        Iniciar sesión
+      </Link>
+    );
+  }
+
+  // Se olvida la sesion y se carga la pagina de nuevo desde Iniciar sesion,
+  // asi no queda nada en memoria de quien estaba antes.
+  function salir() {
+    cerrarSesion();
+    window.location.assign('/iniciar-sesion');
+  }
+
+  return (
+    <span className="sesion">
+      <i>{usuario.nombre[0]}</i>
+      <span className="quien">
+        <small>{detalle(usuario)}</small>
+        <b>
+          {usuario.nombre} {usuario.apellido.split(' ')[0]}
+        </b>
+      </span>
+      <button type="button" className="salir" onClick={salir}>
+        Salir
+      </button>
+    </span>
+  );
+}
 
 // ---------- Cabeceras ----------
 function CabeceraClienta({ nav }) {
-  const { idCliente, cambiarCliente, piezasBolsa, actualizarBolsa } = useSesion();
-  const actual = CLIENTAS.find((c) => c.id === idCliente) || CLIENTAS[0];
+  const { usuario, piezasBolsa, actualizarBolsa } = useSesion();
 
   useEffect(() => {
     actualizarBolsa();
-  }, [actualizarBolsa, idCliente]);
+  }, [actualizarBolsa, usuario]);
 
   const menu = ['Colección', 'Vestidos', 'Blusas', 'Calzado', 'Accesorios'];
   return (
@@ -37,19 +74,7 @@ function CabeceraClienta({ nav }) {
       </nav>
       <div className="iconos">
         <Icono nombre="buscar" />
-        <span className="sesion">
-          <i>{actual.nombre[0]}</i>
-          <label>
-            <small>Entrar como</small>
-            <select value={actual.id} onChange={(e) => cambiarCliente(Number(e.target.value))}>
-              {CLIENTAS.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        </span>
+        <SesionEnCabecera detalle={(u) => (u.rol === 'CLIENTE' ? 'Hola,' : NOMBRES_ROL[u.rol])} />
         <Link className="bolsa-ico" to="/bolsa" title="Bolsa">
           <Icono nombre="bolsa" />
           <span id="contador-bolsa">{piezasBolsa}</span>
@@ -62,9 +87,8 @@ function CabeceraClienta({ nav }) {
 // "Catálogo" y "Reportes" solo tienen enlace para la Duena
 // (requerimiento 3.1 de Administrar Catalogo y 2.2.5 del reporte de ingresos).
 function CabeceraPanel({ nav = 'PAGOS' }) {
-  const { idPersonal, cambiarPersonal } = useSesion();
-  const actual = PERSONAL.find((p) => p.id === idPersonal) || PERSONAL[0];
-  const esDuena = actual.id === 1;
+  const { usuario } = useSesion();
+  const esDuena = usuario?.rol === 'DUENA';
 
   const opciones = [
     { nombre: 'PEDIDOS' },
@@ -97,19 +121,7 @@ function CabeceraPanel({ nav = 'PAGOS' }) {
         )}
       </nav>
       <div className="iconos">
-        <span className="sesion">
-          <i>{actual.nombre[0]}</i>
-          <label>
-            <small>Entrar como</small>
-            <select value={actual.id} onChange={(e) => cambiarPersonal(Number(e.target.value))}>
-              {PERSONAL.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre} · {p.rol}
-                </option>
-              ))}
-            </select>
-          </label>
-        </span>
+        <SesionEnCabecera detalle={(u) => NOMBRES_ROL[u.rol]} />
       </div>
     </header>
   );

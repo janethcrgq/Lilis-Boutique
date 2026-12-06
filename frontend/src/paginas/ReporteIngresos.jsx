@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { apiPanel } from '../lib/api.js';
+import { api } from '../lib/api.js';
 import { pesos } from '../lib/formatos.js';
 import { Avisos, Icono, PesosGrande, useAvisos, useTitulo } from '../componentes/Comunes.jsx';
 import { PaginaPanel } from '../componentes/Plantilla.jsx';
+import { useSesion } from '../lib/sesion.jsx';
 
 // Hora de Cd. Obregon (UTC-7 todo el año), igual que en el backend.
 const ZONA = 'America/Hermosillo';
@@ -119,6 +120,7 @@ function Grafica({ dias }) {
 export default function ReporteIngresos() {
   useTitulo("Reporte de ingresos · Lili's Boutique");
   const { aviso, mostrarAviso, limpiarAvisos } = useAvisos();
+  const { usuario } = useSesion();
   const [tipo, setTipo] = useState('mes');
   const [fecha, setFecha] = useState(() => hoy().slice(0, 7));
   const [desde, setDesde] = useState('');
@@ -150,7 +152,7 @@ export default function ReporteIngresos() {
       return;
     }
     try {
-      setReporte(await apiPanel('GET', revision.url));
+      setReporte(await api('GET', revision.url));
     } catch (error) {
       if (error.estado === 403) {
         // 2.2.5: el guard del backend respondio 403. No se muestra ninguna cifra.
@@ -179,7 +181,7 @@ export default function ReporteIngresos() {
   // 2.2.4: la impresion del navegador; el CSS esconde el menu y los botones.
   function imprimir() {
     const ahora = new Date().toLocaleString('es-MX', { timeZone: ZONA, dateStyle: 'short', timeStyle: 'short' });
-    flushSync(() => setGenerado(`Generado el ${ahora} por Ana Lilia Hermosillo`));
+    flushSync(() => setGenerado(`Generado el ${ahora} por ${usuario.nombre} ${usuario.apellido}`));
     window.print();
   }
 

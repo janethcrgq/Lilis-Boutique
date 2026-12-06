@@ -1,25 +1,42 @@
 // Llamadas al backend (NestJS). Corre aparte; su direccion sale de VITE_API_URL.
 export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 
-// ---------- Sesion de prueba ----------
-// Mientras no existe Iniciar Sesion (C2), la clienta se elige en "Entrar como".
-// Despues de "npm run seed": Maria 3, Sofia 4, Daniela 5.
-export function idCliente() {
-  return Number(localStorage.getItem('lb.idCliente')) || 3;
+// ---------- Sesion (C2 Iniciar Sesion) ----------
+// Al iniciar sesion el backend da un token firmado; se guarda aqui junto con
+// los datos de quien entro: { token, usuario: { idUsuario, nombre, rol, ... } }.
+const CLAVE_SESION = 'lb.sesion';
+export const EVENTO_SESION_TERMINADA = 'lb:sesion-terminada';
+
+export function leerSesion() {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_SESION));
+  } catch {
+    return null;
+  }
 }
 
-// Quien usa el panel (Duena 1 o Vendedora 2). Se guarda aparte de la clienta.
-export function idPersonal() {
-  return Number(localStorage.getItem('lb.idPersonal')) || 1;
+export function guardarSesion(sesion) {
+  localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
 }
 
+export function borrarSesion() {
+  localStorage.removeItem(CLAVE_SESION);
+}
+
+// ---------- Llamadas ----------
+// api('GET', '/zonas') o api('POST', '/direcciones', { ... }).
+// Si datos es un FormData (para subir archivos) se manda tal cual.
+// Si hay sesion, va el token en el header Authorization.
 // Si el backend responde con error, lanza un Error con:
 //   error.estado  codigo HTTP (0 si no hubo conexion)
 //   error.error   nombre del error del service, por ejemplo 'FueraDeZonaError'
 //   error.message texto para la clienta
-async function llamar(id, metodo, url, datos) {
-  // El backend sabe quien es por el header x-id-cliente.
-  const opciones = { method: metodo, headers: { 'x-id-cliente': String(id) } };
+export async function api(metodo, url, datos) {
+  const sesion = leerSesion();
+  const opciones = { method: metodo, headers: {} };
+  if (sesion) {
+    opciones.headers.Authorization = `Bearer ${sesion.token}`;
+  }
   if (datos instanceof FormData) {
     opciones.body = datos;
   } else if (datos) {
@@ -45,23 +62,17 @@ async function llamar(id, metodo, url, datos) {
     if (Array.isArray(mensaje)) {
       mensaje = mensaje.join('. ');
     }
+    // El token ya vencio (o lo cambiaron): se cierra la sesion en la pagina.
+    if (respuesta.status === 401 && sesion && url !== '/sesion') {
+      borrarSesion();
+      window.dispatchEvent(new Event(EVENTO_SESION_TERMINADA));
+    }
     const error = new Error(mensaje);
     error.estado = respuesta.status;
     error.error = cuerpo ? cuerpo.error : '';
     throw error;
   }
   return cuerpo;
-}
-
-// Paginas de la clienta: api('GET', '/zonas') o api('POST', '/direcciones', { ... }).
-// Si datos es un FormData (para subir archivos) se manda tal cual.
-export function api(metodo, url, datos) {
-  return llamar(idCliente(), metodo, url, datos);
-}
-
-// Paginas del panel: va el id de quien lo usa (Duena o Vendedora), no el de la clienta.
-export function apiPanel(metodo, url, datos) {
-  return llamar(idPersonal(), metodo, url, datos);
 }
 
 // Las imagenes y comprobantes los sirve el backend en /uploads.

@@ -2070,3 +2070,83 @@ tr.repetida td {
 .ico {
   display: contents;
 }
+
+/* Sesion en la cabecera: nombre de quien entro y boton Salir. */
+.sesion .quien {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.sesion .quien b {
+  font-weight: 500;
+}
+
+.sesion .salir {
+  border: 0;
+  border-left: 1px solid var(--color-lila-borde);
+  margin-left: 4px;
+  padding: 2px 0 2px 10px;
+  background: transparent;
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--color-morado);
+  cursor: pointer;
+}
+
+.sesion .salir:hover {
+  text-decoration: underline;
+}
+
+.entrar {
+  padding: 7px 14px;
+  border: 1px solid var(--color-negro);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.entrar:hover {
+  background: var(--color-negro);
+  color: var(--color-blanco);
+}
+
+/* Pantalla Iniciar sesion */
+.inicio-sesion {
+  max-width: 440px;
+  margin: 24px auto 48px;
+}
+
+.inicio-sesion .caja {
+  padding: 32px;
+}
+
+.inicio-sesion .btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.inicio-sesion .ver-contrasenia {
+  position: relative;
+}
+
+.inicio-sesion .ver-contrasenia input {
+  width: 100%;
+  padding-right: 72px;
+}
+
+.inicio-sesion .ver-contrasenia button {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--color-morado);
+  cursor: pointer;
+}

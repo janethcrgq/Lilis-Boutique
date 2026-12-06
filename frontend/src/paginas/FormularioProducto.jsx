@@ -3,7 +3,7 @@
 // Errores: 09-I a 09-M del prototipo.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiPanel } from '../lib/api.js';
+import { api } from '../lib/api.js';
 import { pesos, talla } from '../lib/formatos.js';
 import { Avisos, Foto, Icono, useAvisos, useTitulo } from '../componentes/Comunes.jsx';
 import { PaginaPanel } from '../componentes/Plantilla.jsx';
@@ -71,9 +71,9 @@ export default function FormularioProducto({ idProducto }) {
       let leidas;
       let producto = null;
       try {
-        leidas = await apiPanel('GET', '/boutique/categorias');
+        leidas = await api('GET', '/boutique/categorias');
         if (idProducto) {
-          producto = await apiPanel('GET', `/boutique/productos/${idProducto}`);
+          producto = await api('GET', `/boutique/productos/${idProducto}`);
         }
       } catch (error) {
         if (!vigente) return;
@@ -206,7 +206,7 @@ export default function FormularioProducto({ idProducto }) {
     formulario.append('imagen', archivo);
     subiendo.current = true;
     try {
-      const respuesta = await apiPanel('POST', '/boutique/imagenes', formulario);
+      const respuesta = await api('POST', '/boutique/imagenes', formulario);
       return respuesta.imagenURL;
     } catch (error) {
       if (error.estado === 413) {
@@ -350,8 +350,8 @@ export default function FormularioProducto({ idProducto }) {
     let producto;
     try {
       producto = idProducto
-        ? await apiPanel('PUT', `/boutique/productos/${idProducto}`, listos)
-        : await apiPanel('POST', '/boutique/productos', listos);
+        ? await api('PUT', `/boutique/productos/${idProducto}`, listos)
+        : await api('POST', '/boutique/productos', listos);
     } catch (error) {
       setGuardando(false);
       mostrarErrorAlGuardar(error);

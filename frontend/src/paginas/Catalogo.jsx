@@ -2,7 +2,7 @@
 // Lee los productos de GET /productos y agrega la prenda (talla + color)
 // a la bolsa con POST /carrito/prendas.
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { pesos, talla } from '../lib/formatos.js';
 import { useSesion } from '../lib/sesion.jsx';
@@ -35,7 +35,9 @@ function varianteDe(p, tallaElegida, colorElegido) {
 
 export default function Catalogo() {
   useTitulo("01 Catálogo - Lili's Boutique");
-  const { actualizarBolsa } = useSesion();
+  const { usuario, actualizarBolsa } = useSesion();
+  const navegar = useNavigate();
+  const { pathname, search } = useLocation();
   const { aviso, mostrarAviso, limpiarAvisos, avisoDeError } = useAvisos();
   const [params, setParams] = useSearchParams();
   const filtro = (params.get('categoria') || 'TODO').toUpperCase();
@@ -94,6 +96,15 @@ export default function Catalogo() {
 
   async function agregarABolsa(producto) {
     limpiarAvisos();
+    // Para agregar a la bolsa hay que iniciar sesion; despues regresa aqui.
+    if (!usuario) {
+      navegar(`/iniciar-sesion?volver=${encodeURIComponent(pathname + search)}`);
+      return;
+    }
+    if (usuario.rol !== 'CLIENTE') {
+      mostrarAviso('info', 'La bolsa es para las clientas.', 'Con la cuenta del personal puedes ver el catálogo, pero no comprar.');
+      return;
+    }
     const estado = selecciones[producto.idProducto];
 
     if (!estado.talla || !estado.color) {

@@ -3,7 +3,7 @@
 // Pantallas 09-A, 09-C, 09-D, 09-F, 09-G y 09-H del prototipo.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { apiPanel } from '../lib/api.js';
+import { api } from '../lib/api.js';
 import { pesos, talla } from '../lib/formatos.js';
 import { Avisos, Foto, useAvisos, useTitulo } from '../componentes/Comunes.jsx';
 import { PaginaPanel } from '../componentes/Plantilla.jsx';
@@ -75,7 +75,7 @@ export default function CatalogoProductos() {
       if (limpio) filtros.set('nombre', limpio);
       if (categoria) filtros.set('idCategoria', categoria);
       try {
-        setProductos(await apiPanel('GET', `/boutique/productos?${filtros}`));
+        setProductos(await api('GET', `/boutique/productos?${filtros}`));
       } catch (error) {
         avisoDeError(error);
       }
@@ -90,7 +90,7 @@ export default function CatalogoProductos() {
     let leidas;
     let catalogo;
     try {
-      [leidas, catalogo] = await Promise.all([apiPanel('GET', '/boutique/categorias'), apiPanel('GET', '/boutique/productos')]);
+      [leidas, catalogo] = await Promise.all([api('GET', '/boutique/categorias'), api('GET', '/boutique/productos')]);
     } catch (error) {
       if (error.estado === 403) {
         setSinPermiso(true);
@@ -158,7 +158,7 @@ export default function CatalogoProductos() {
   async function recargarSinAviso() {
     let catalogo;
     try {
-      catalogo = await apiPanel('GET', '/boutique/productos');
+      catalogo = await api('GET', '/boutique/productos');
     } catch (error) {
       avisoDeError(error);
       return;
@@ -187,7 +187,7 @@ export default function CatalogoProductos() {
   async function eliminar(p) {
     setAceptando(true);
     try {
-      await apiPanel('DELETE', `/boutique/productos/${p.idProducto}`);
+      await api('DELETE', `/boutique/productos/${p.idProducto}`);
     } catch (error) {
       setAceptando(false);
       if (error.estado === 409) {

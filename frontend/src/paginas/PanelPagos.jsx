@@ -1,6 +1,6 @@
 // Panel de pagos: la Duena aprueba transferencias (2.2.3) y la Vendedora cobra con folio (2.2.4).
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiPanel, urlArchivo } from '../lib/api.js';
+import { api, urlArchivo } from '../lib/api.js';
 import { fechaHora, pesos } from '../lib/formatos.js';
 import { useSesion } from '../lib/sesion.jsx';
 import { Avisos, Icono, useAvisos, useTitulo } from '../componentes/Comunes.jsx';
@@ -8,10 +8,10 @@ import { PaginaPanel } from '../componentes/Plantilla.jsx';
 
 export default function PanelPagos() {
   useTitulo("Panel de pagos · Lili's Boutique");
-  const { idPersonal } = useSesion();
+  const { usuario } = useSesion();
   const { aviso, mostrarAviso, limpiarAvisos, avisoDeError } = useAvisos();
   // La Duena entra a transferencias y la Vendedora a cobro.
-  const [tab, setTab] = useState(idPersonal === 2 ? 'cobro' : 'transferencias');
+  const [tab, setTab] = useState(usuario.rol === 'VENDEDORA' ? 'cobro' : 'transferencias');
   const [pagos, setPagos] = useState([]);
   const [aprobando, setAprobando] = useState(null);
   const [folio, setFolio] = useState('');
@@ -23,7 +23,7 @@ export default function PanelPagos() {
 
   const cargarTransferencias = useCallback(async () => {
     try {
-      setPagos(await apiPanel('GET', '/boutique/transferencias'));
+      setPagos(await api('GET', '/boutique/transferencias'));
     } catch (error) {
       avisoDeError(error);
     }
@@ -46,7 +46,7 @@ export default function PanelPagos() {
     limpiarAvisos();
     setAprobando(idPago);
     try {
-      const pago = await apiPanel('POST', `/boutique/transferencias/${idPago}/aprobar`);
+      const pago = await api('POST', `/boutique/transferencias/${idPago}/aprobar`);
       mostrarAviso(
         'ok',
         `Pago del pedido ${pago.numPedido} aprobado.`,
@@ -65,7 +65,7 @@ export default function PanelPagos() {
     e.preventDefault();
     limpiarAvisos();
     try {
-      setEncontrado(await apiPanel('GET', `/boutique/folios/${encodeURIComponent(folio.trim())}`));
+      setEncontrado(await api('GET', `/boutique/folios/${encodeURIComponent(folio.trim())}`));
       setFolioNoExiste(false);
     } catch (error) {
       setEncontrado(null);
@@ -81,7 +81,7 @@ export default function PanelPagos() {
     limpiarAvisos();
     setCobrando(true);
     try {
-      await apiPanel('POST', `/boutique/folios/${encodeURIComponent(encontrado.folio)}/cobrar`);
+      await api('POST', `/boutique/folios/${encodeURIComponent(encontrado.folio)}/cobrar`);
     } catch (error) {
       setCobrando(false);
       avisoDeError(error);

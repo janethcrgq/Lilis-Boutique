@@ -1,42 +1,82 @@
-// Quien esta usando la pagina (clienta o personal) y las piezas de la bolsa.
-import { createContext, useCallback, useContext, useState } from 'react';
-import { api, idCliente, idPersonal } from './api.js';
+// Quien inicio sesion (clienta o personal) y las piezas de su bolsa.
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { api, borrarSesion, EVENTO_SESION_TERMINADA, guardarSesion, leerSesion } from './api.js';
 import { borrar } from './almacen.js';
 
-export const CLIENTAS = [
-  { id: 3, nombre: 'María López' },
-  { id: 4, nombre: 'Sofía Ramírez' },
-  { id: 5, nombre: 'Daniela Torres' },
-];
+export const NOMBRES_ROL = { CLIENTE: 'Clienta', DUENA: 'Dueña', VENDEDORA: 'Vendedora' };
 
-export const PERSONAL = [
-  { id: 1, nombre: 'Ana Lilia Hermosillo', rol: 'Dueña' },
-  { id: 2, nombre: 'Liliana Valdez', rol: 'Vendedora' },
-];
+export function esPersonal(usuario) {
+  return Boolean(usuario) && (usuario.rol === 'DUENA' || usuario.rol === 'VENDEDORA');
+}
+
+// A donde va cada quien al entrar.
+export function inicioDe(usuario) {
+  return esPersonal(usuario) ? '/panel/pagos' : '/catalogo';
+}
+
+// Lo que llevaba la compra en curso; no debe pasar a la siguiente persona.
+function borrarCompraEnCurso() {
+  borrar('lb.reserva');
+  borrar('lb.entrega');
+  borrar('lb.pago');
+}
 
 const Sesion = createContext(null);
 
 export function SesionProvider({ children }) {
-  const [cliente, setCliente] = useState(idCliente);
-  const [personal, setPersonal] = useState(idPersonal);
+  const [usuario, setUsuario] = useState(() => leerSesion()?.usuario ?? null);
   const [piezasBolsa, setPiezasBolsa] = useState(0);
 
-  // Cambiar de clienta borra lo que llevaba la anterior.
-  const cambiarCliente = useCallback((id) => {
-    localStorage.setItem('lb.idCliente', String(id));
-    borrar('lb.reserva');
-    borrar('lb.entrega');
-    borrar('lb.pago');
-    setCliente(id);
+  // Al abrir la pagina se revisa que el token guardado siga sirviendo.
+  useEffect(() => {
+    if (!leerSesion()) return;
+    api('GET', '/sesion').then(
+      (datos) => {
+        const sesion = leerSesion();
+        if (sesion) {
+          guardarSesion({ ...sesion, usuario: datos });
+          setUsuario(datos);
+        }
+      },
+      () => {
+        // Si fue 401, api() ya cerro la sesion; si no hubo conexion se deja.
+      },
+    );
   }, []);
 
-  const cambiarPersonal = useCallback((id) => {
-    localStorage.setItem('lb.idPersonal', String(id));
-    setPersonal(id);
+  // api() avisa cuando el backend dijo que el token ya no sirve.
+  useEffect(() => {
+    function terminada() {
+      borrarCompraEnCurso();
+      setUsuario(null);
+      setPiezasBolsa(0);
+    }
+    window.addEventListener(EVENTO_SESION_TERMINADA, terminada);
+    return () => window.removeEventListener(EVENTO_SESION_TERMINADA, terminada);
+  }, []);
+
+  const iniciarSesion = useCallback(async (correo, contrasenia) => {
+    const datos = await api('POST', '/sesion', { correo, contrasenia });
+    borrarCompraEnCurso();
+    guardarSesion(datos);
+    setUsuario(datos.usuario);
+    return datos.usuario;
+  }, []);
+
+  // El token no se guarda en el backend: cerrar sesion es olvidarlo aqui.
+  const cerrarSesion = useCallback(() => {
+    borrarSesion();
+    borrarCompraEnCurso();
+    setUsuario(null);
+    setPiezasBolsa(0);
   }, []);
 
   // Cuenta las prendas del icono de la bolsa. Llamarla despues de cambiar el carrito.
   const actualizarBolsa = useCallback(async () => {
+    if (leerSesion()?.usuario?.rol !== 'CLIENTE') {
+      setPiezasBolsa(0);
+      return;
+    }
     let piezas = 0;
     try {
       const carrito = await api('GET', '/carrito');
@@ -49,14 +89,7 @@ export function SesionProvider({ children }) {
     setPiezasBolsa(piezas);
   }, []);
 
-  const valor = {
-    idCliente: cliente,
-    idPersonal: personal,
-    cambiarCliente,
-    cambiarPersonal,
-    piezasBolsa,
-    actualizarBolsa,
-  };
+  const valor = { usuario, iniciarSesion, cerrarSesion, piezasBolsa, actualizarBolsa };
   return <Sesion.Provider value={valor}>{children}</Sesion.Provider>;
 }
 
