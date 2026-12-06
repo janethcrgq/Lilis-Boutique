@@ -10,6 +10,7 @@ import {
   ConflictoError,
   DatoInvalidoError,
   ErrorDeDominio,
+  NoAutorizadoError,
   NoEncontradoError,
   ServicioNoDisponibleError,
 } from '../errores';
@@ -27,6 +28,9 @@ export class DominioExceptionFilter implements ExceptionFilter {
     }
     if (error instanceof ConflictoError) {
       return HttpStatus.CONFLICT;
+    }
+    if (error instanceof NoAutorizadoError) {
+      return HttpStatus.UNAUTHORIZED;
     }
     if (error instanceof ServicioNoDisponibleError) {
       return HttpStatus.SERVICE_UNAVAILABLE;

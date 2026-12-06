@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { NotificacionesModule } from '../notificaciones/notificaciones.module';
+import { UsuariosModule } from '../usuarios/usuarios.module';
 import { PagosService } from './pagos.service';
 import { PagoPrismaRepository } from './infra/pago-prisma.repository';
 import { PasarelaSimulada } from './infra/pasarela-simulada';
@@ -8,7 +9,7 @@ import { PagosController } from './pagos.controller';
 import { BoutiqueController } from './boutique.controller';
 
 @Module({
-  imports: [NotificacionesModule],
+  imports: [NotificacionesModule, UsuariosModule],
   controllers: [PagosController, BoutiqueController],
   providers: [
     PagosService,

@@ -9,3 +9,5 @@ export abstract class DatoInvalidoError extends ErrorDeDominio {}
 export abstract class ConflictoError extends ErrorDeDominio {}
 
 export abstract class ServicioNoDisponibleError extends ErrorDeDominio {}
+
+export abstract class NoAutorizadoError extends ErrorDeDominio {}

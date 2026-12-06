@@ -11,9 +11,10 @@ import { DireccionesModule } from './direcciones/direcciones.module';
 import { ProductosModule } from './productos/productos.module';
 import { ReportesModule } from './reportes/reportes.module';
 import { CatalogoModule } from './catalogo/catalogo.module';
+import { SesionModule } from './sesion/sesion.module';
 
 @Module({
-  imports: [ScheduleModule.forRoot(), PrismaModule, CarritoModule, PedidosModule, PagosModule, EnviosModule, DireccionesModule, ProductosModule, ReportesModule, CatalogoModule],
+  imports: [ScheduleModule.forRoot(), PrismaModule, CarritoModule, PedidosModule, PagosModule, EnviosModule, DireccionesModule, ProductosModule, ReportesModule, CatalogoModule, SesionModule],
   controllers: [AppController],
   providers: [AppService],
 })

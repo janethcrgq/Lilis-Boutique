@@ -7,11 +7,12 @@ import {
 } from '@nestjs/common';
 import type { UsuarioRepository } from '../../usuarios/dominio/usuario.repository';
 import { USUARIO_REPOSITORY } from '../../usuarios/usuarios.tokens';
+import { exigirSesion } from '../../sesion/sesion-de-la-peticion';
 
 // REGLA (requerimiento 3.1 y 2.2.5): solo la Duena entra.
 // Lo usan el Reporte de Ingresos y Administrar Catalogo.
-// Mientras no existe Iniciar Sesion (C2), el panel manda el id de quien lo
-// usa en el header x-id-cliente. Cuando haya sesion, solo cambia esto.
+// Quien entra sale del token de su sesion; el rol se vuelve a leer de la
+// base de datos por si cambio despues de iniciar sesion.
 @Injectable()
 export class SoloDuenaGuard implements CanActivate {
   constructor(
@@ -20,15 +21,8 @@ export class SoloDuenaGuard implements CanActivate {
   ) {}
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
-    const req = contexto
-      .switchToHttp()
-      .getRequest<{ headers: Record<string, string | undefined> }>();
-    const idUsuario = Number(req.headers['x-id-cliente']);
-
-    let rol = null;
-    if (Number.isInteger(idUsuario) && idUsuario > 0) {
-      rol = await this.usuarios.buscarRol(idUsuario);
-    }
+    const sesion = exigirSesion(contexto.switchToHttp().getRequest());
+    const rol = await this.usuarios.buscarRol(sesion.idUsuario);
     if (rol !== 'DUENA') {
       throw new ForbiddenException(
         'Solo la Dueña puede usar esta parte del panel',

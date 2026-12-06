@@ -1,7 +1,10 @@
-import { Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { SoloPersonalGuard } from '../comun/guards/solo-personal.guard';
 import { PagosService } from './pagos.service';
 
 
+// Panel de pagos: solo con sesion de la Duena o la Vendedora.
+@UseGuards(SoloPersonalGuard)
 @Controller('boutique')
 export class BoutiqueController {
   constructor(private readonly pagos: PagosService) {}

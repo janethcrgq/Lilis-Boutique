@@ -15,7 +15,7 @@ async function bootstrap() {
     origin: (process.env.FRONTEND_URL ?? 'http://localhost:5173')
       .split(',')
       .map((url) => url.trim()),
-    allowedHeaders: ['Content-Type', 'x-id-cliente'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   // Imagenes y comprobantes subidos.

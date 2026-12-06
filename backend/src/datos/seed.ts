@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { mkdir, writeFile } from 'fs/promises';
 import { join } from 'path';
 import { PrismaClient } from '@prisma/client';
+import { cifrarContrasenia } from '../sesion/contrasenias';
 import type { EstadoPago, FormaPago, Prisma } from '@prisma/client';
 // Borra todo y carga datos de ejemplo de la boutique.
 //   npm run seed
@@ -34,8 +35,9 @@ const TABLAS = [
   'Usuario',
 ];
 
-// Las cuentas todavia no se usan para entrar: Iniciar Sesion es de C2.
-const CONTRASENIA_PENDIENTE = 'pendiente';
+// Contrasenia de prueba de todas las cuentas del seed (Iniciar Sesion, C2).
+// En la base de datos se guarda solo su hash (ver sesion/contrasenias.ts).
+const CONTRASENIA_PRUEBA = 'Boutique2026';
 
 async function limpiar() {
   // Se borra de las tablas hijas a las padres y se reinician los ids
@@ -49,6 +51,7 @@ async function limpiar() {
 }
 
 async function main() {
+  const contraseniaHash = await cifrarContrasenia(CONTRASENIA_PRUEBA);
   await limpiar();
 
   const centro = await prisma.zonaEnvio.create({
@@ -125,7 +128,7 @@ async function main() {
       nombre: 'Ana Lilia',
       apellido: 'Hermosillo Felix',
       correo: 'duena@lilisboutique.com',
-      contraseniaHash: CONTRASENIA_PENDIENTE,
+      contraseniaHash,
       rol: 'DUENA',
     },
   });
@@ -134,7 +137,7 @@ async function main() {
       nombre: 'Liliana',
       apellido: 'Valdez Hermosillo',
       correo: 'vendedora@lilisboutique.com',
-      contraseniaHash: CONTRASENIA_PENDIENTE,
+      contraseniaHash,
       rol: 'VENDEDORA',
     },
   });
@@ -166,7 +169,7 @@ async function main() {
         nombre: c.nombre,
         apellido: c.apellido,
         correo: c.correo,
-        contraseniaHash: CONTRASENIA_PENDIENTE,
+        contraseniaHash,
         telefono: '6440000000',
         rol: 'CLIENTE',
         cliente: { create: {} },
