@@ -10,6 +10,8 @@ import Confirmacion from './paginas/Confirmacion.jsx';
 import EstadoPedido from './paginas/EstadoPedido.jsx';
 import MisPedidos from './paginas/MisPedidos.jsx';
 import PanelPagos from './paginas/PanelPagos.jsx';
+import PanelPedidos from './paginas/PanelPedidos.jsx';
+import DetallePedidoPanel from './paginas/DetallePedidoPanel.jsx';
 import ReporteIngresos from './paginas/ReporteIngresos.jsx';
 import CatalogoProductos from './paginas/CatalogoProductos.jsx';
 import FormularioProducto from './paginas/FormularioProducto.jsx';
@@ -37,6 +39,12 @@ function Publica({ children }) {
   return <Fragment key={usuario ? usuario.idUsuario : 'nadie'}>{children}</Fragment>;
 }
 
+// Cada pedido del panel empieza limpio (sin la ventana ni avisos del anterior).
+function RutaDetallePedido() {
+  const { idPedido } = useParams();
+  return <DetallePedidoPanel key={idPedido} idPedido={Number(idPedido)} />;
+}
+
 // Agregar y editar usan el mismo formulario; cada producto empieza limpio.
 function RutaFormulario() {
   const { idProducto } = useParams();
@@ -60,6 +68,8 @@ export default function App() {
 
       {/* Panel de la Duena y la Vendedora */}
       <Route path="/panel" element={<Navigate to="/panel/pagos" replace />} />
+      <Route path="/panel/pedidos" element={<ConSesion para="personal"><PanelPedidos /></ConSesion>} />
+      <Route path="/panel/pedidos/:idPedido" element={<ConSesion para="personal"><RutaDetallePedido /></ConSesion>} />
       <Route path="/panel/pagos" element={<ConSesion para="personal"><PanelPagos /></ConSesion>} />
       <Route path="/panel/reporte" element={<ConSesion para="personal"><ReporteIngresos /></ConSesion>} />
       <Route path="/panel/catalogo" element={<ConSesion para="personal"><CatalogoProductos /></ConSesion>} />

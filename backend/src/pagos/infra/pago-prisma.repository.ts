@@ -9,6 +9,7 @@ import {
 import { PagoRepository } from '../dominio/pago.repository';
 import { PrismaService } from '../../prisma/prisma.service';
 import { crearPago } from './crear-pago';
+import { PedidoCambioError } from '../dominio/errores';
 
 const completo = {
   pedido: { include: { cliente: { include: { usuario: true } } } },
@@ -49,6 +50,7 @@ function aPago(pago: PagoCompleto): Pago {
     folio: pago.pagoContraEntrega?.folio ?? null,
     numeroReferencia: pago.pagoTransferencia?.numeroReferencia ?? null,
     comprobanteURL: pago.pagoTransferencia?.comprobanteURL ?? null,
+    motivoRechazo: pago.motivoRechazo,
   };
 }
 
@@ -157,15 +159,26 @@ export class PagoPrismaRepository implements PagoRepository {
       if (tarjeta) {
         await tx.pagoTarjeta.update({ where: { idPago }, data: tarjeta });
       }
-      const pago = await tx.pago.update({
-        where: { idPago },
+      // Solo si sigue PENDIENTE y el pedido sigue esperando el pago: si otra
+      // persona ya lo atendio (o vencio), no se cambia nada (requerimiento 3.2).
+      const pago = await tx.pago.updateMany({
+        where: { idPago, estadoPago: 'PENDIENTE' },
         // El reporte de ingresos cuenta el pago en esta fecha.
         data: { estadoPago: 'APROBADO', fechaAprobacion: new Date() },
       });
-      await tx.pedido.update({
-        where: { idPedido: pago.idPedido },
+      if (pago.count === 0) {
+        throw new PedidoCambioError();
+      }
+      const { idPedido } = await tx.pago.findUniqueOrThrow({
+        where: { idPago },
+      });
+      const pedido = await tx.pedido.updateMany({
+        where: { idPedido, estadoPedido: 'PENDIENTE_DE_PAGO' },
         data: { estadoPedido: 'PAGADO' },
       });
+      if (pedido.count === 0) {
+        throw new PedidoCambioError();
+      }
     });
     return this.obtener(idPago);
   }
@@ -179,6 +192,28 @@ export class PagoPrismaRepository implements PagoRepository {
       }),
     ]);
     return this.obtener(idPago);
+  }
+
+  async rechazarTransferencia(idPago: number, motivo: string): Promise<Pago> {
+    const idNuevo = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.pago.updateMany({
+        where: { idPago, estadoPago: 'PENDIENTE', metodo: 'TRANSFERENCIA' },
+        data: { estadoPago: 'RECHAZADO', motivoRechazo: motivo },
+      });
+      if (count === 0) {
+        throw new PedidoCambioError();
+      }
+      const rechazado = await tx.pago.findUniqueOrThrow({
+        where: { idPago },
+      });
+      return crearPago(
+        tx,
+        rechazado.idPedido,
+        'TRANSFERENCIA',
+        Number(rechazado.monto),
+      );
+    });
+    return this.obtener(idNuevo);
   }
 
   async cancelar(idPago: number): Promise<void> {

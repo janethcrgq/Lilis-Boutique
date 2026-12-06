@@ -1,6 +1,11 @@
 export type FormaPago = 'TARJETA' | 'TRANSFERENCIA' | 'CONTRA_ENTREGA';
 
-export type EstadoPago = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | 'CANCELADO';
+export type EstadoPago =
+  | 'PENDIENTE'
+  | 'APROBADO'
+  | 'RECHAZADO'
+  | 'CANCELADO'
+  | 'REEMBOLSADO';
 
 export interface Pago {
   idPago: number;
@@ -18,6 +23,7 @@ export interface Pago {
   folio: string | null;
   numeroReferencia: string | null;
   comprobanteURL: string | null;
+  motivoRechazo: string | null;
 }
 
 export interface DatosTarjeta {

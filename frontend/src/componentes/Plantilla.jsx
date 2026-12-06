@@ -91,7 +91,7 @@ function CabeceraPanel({ nav = 'PAGOS' }) {
   const esDuena = usuario?.rol === 'DUENA';
 
   const opciones = [
-    { nombre: 'PEDIDOS' },
+    { nombre: 'PEDIDOS', url: '/panel/pedidos' },
     { nombre: 'PAGOS', url: '/panel/pagos' },
     { nombre: 'ENVÍOS' },
     { nombre: 'CATÁLOGO', url: esDuena ? '/panel/catalogo' : undefined },

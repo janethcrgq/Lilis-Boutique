@@ -64,6 +64,7 @@ enum EstadoPago {
   APROBADO
   RECHAZADO
   CANCELADO
+  REEMBOLSADO
 }
 
 enum EstadoEnvio {
@@ -166,21 +167,23 @@ model SalidaInventario {
 }
 
 model Pedido {
-  idPedido        Int             @id @default(autoincrement())
-  idCliente       Int
-  numPedido       String?         @unique
-  fecha           DateTime        @default(now())
-  subtotal        Decimal         @default(0) @db.Decimal(10, 2)
-  total           Decimal         @default(0) @db.Decimal(10, 2)
-  estadoPedido    EstadoPedido    @default(EN_CARRITO)
-  metodoEntrega   MetodoEntrega?
-  fechaLimitePago DateTime?
-  cliente         Cliente         @relation(fields: [idCliente], references: [idUsuario])
-  detalles        DetallePedido[]
-  reservas        Reserva[]
-  pagos           Pago[]
-  envio           Envio?
-  apartado        Apartado?
+  idPedido          Int             @id @default(autoincrement())
+  idCliente         Int
+  numPedido         String?         @unique
+  fecha             DateTime        @default(now())
+  subtotal          Decimal         @default(0) @db.Decimal(10, 2)
+  total             Decimal         @default(0) @db.Decimal(10, 2)
+  estadoPedido      EstadoPedido    @default(EN_CARRITO)
+  metodoEntrega     MetodoEntrega?
+  fechaLimitePago   DateTime?
+  // CU Administrar Pedidos 2.2.7: por que se cancelo.
+  motivoCancelacion String?         @db.VarChar(300)
+  cliente           Cliente         @relation(fields: [idCliente], references: [idUsuario])
+  detalles          DetallePedido[]
+  reservas          Reserva[]
+  pagos             Pago[]
+  envio             Envio?
+  apartado          Apartado?
 }
 
 model DetallePedido {
@@ -234,6 +237,8 @@ model Pago {
   fechaAprobacion   DateTime?
   estadoPago        EstadoPago         @default(PENDIENTE)
   metodo            FormaPago
+  // CU Administrar Pedidos 2.2.3: por que se rechazo la transferencia.
+  motivoRechazo     String?            @db.VarChar(300)
   pedido            Pedido             @relation(fields: [idPedido], references: [idPedido])
   pagoTarjeta       PagoTarjeta?
   pagoTransferencia PagoTransferencia?

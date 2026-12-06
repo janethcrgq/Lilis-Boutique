@@ -17,6 +17,7 @@ import { PEDIDO_REPOSITORY } from './pedidos.tokens';
 
 // El CU no define la fecha limite de pago; por ahora 48 horas.
 const HORAS_LIMITE_PAGO = 48;
+const MOTIVO_VENCIDO = 'Vencio la fecha limite de pago';
 
 @Injectable()
 export class PedidosService {
@@ -123,13 +124,23 @@ export class PedidosService {
   // 2.2.10: los pedidos que pasan su fecha limite sin pago se cancelan.
   async cancelarVencidos(): Promise<number> {
     const vencidos = await this.repo.buscarVencidos(new Date());
+    let cancelados = 0;
     for (const pedido of vencidos) {
-      await this.repo.cancelar(pedido.idPedido);
+      // Si la boutique ya lo atendio mientras tanto, no se toca (requerimiento 3.2).
+      const cancelado = await this.repo.cancelar(
+        pedido.idPedido,
+        MOTIVO_VENCIDO,
+      );
+      if (!cancelado) {
+        continue;
+      }
+      cancelados++;
       await this.notificador.pedidoCancelado(
         pedido.idCliente,
         pedido.numPedido ?? '',
+        MOTIVO_VENCIDO,
       );
     }
-    return vencidos.length;
+    return cancelados;
   }
 }

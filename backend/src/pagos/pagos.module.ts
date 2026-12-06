@@ -22,6 +22,7 @@ import { BoutiqueController } from './boutique.controller';
       useClass: PasarelaSimulada,
     },
   ],
-  exports: [PagosService],
+  // PAGO_REPOSITORY tambien lo usa el panel de pedidos (Administrar Pedidos).
+  exports: [PagosService, PAGO_REPOSITORY],
 })
 export class PagosModule {}

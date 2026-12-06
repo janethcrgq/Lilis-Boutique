@@ -50,3 +50,11 @@ export class PedidoNoEncontradoError extends NoEncontradoError {
     super('No encontramos ese pedido');
   }
 }
+
+// Administrar Pedidos 2.2.9: otra persona atendio el pedido o vencio su
+// fecha limite mientras se revisaba. No se cambia nada.
+export class PedidoCambioError extends ConflictoError {
+  constructor() {
+    super('Este pedido cambio, revisa su informacion actualizada');
+  }
+}

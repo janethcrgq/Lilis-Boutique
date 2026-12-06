@@ -24,9 +24,29 @@ export class NotificadorLog implements Notificador {
     );
   }
 
-  async pedidoCancelado(idCliente: number, numPedido: string) {
+  async pedidoCancelado(idCliente: number, numPedido: string, motivo: string) {
     this.logger.log(
-      `Clienta ${idCliente}: tu pedido ${numPedido} se cancelo por falta de pago`,
+      `Clienta ${idCliente}: tu pedido ${numPedido} se cancelo. Motivo: ${motivo}`,
+    );
+  }
+
+  async pagoRechazado(
+    idCliente: number,
+    numPedido: string,
+    motivo: string,
+    fechaLimitePago: Date | null,
+  ) {
+    const limite = fechaLimitePago
+      ? ` Tienes hasta el ${fechaLimitePago.toLocaleString('es-MX', { timeZone: 'America/Hermosillo' })} para subir otro comprobante.`
+      : '';
+    this.logger.log(
+      `Clienta ${idCliente}: rechazamos el comprobante de tu pedido ${numPedido}. Motivo: ${motivo}.${limite}`,
+    );
+  }
+
+  async comprobanteCompra(idCliente: number, numPedido: string, total: number) {
+    this.logger.log(
+      `Clienta ${idCliente}: comprobante de compra del pedido ${numPedido} por $${total}. Gracias por tu compra`,
     );
   }
 

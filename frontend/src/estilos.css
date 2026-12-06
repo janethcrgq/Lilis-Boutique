@@ -2150,3 +2150,190 @@ tr.repetida td {
   color: var(--color-morado);
   cursor: pointer;
 }
+
+
+/* ========== 20. Administrar pedidos (panel) ========== */
+
+/* Siete pestanas: en pantallas angostas se desliza */
+.pestanas-pedidos {
+  overflow-x: auto;
+  white-space: nowrap;
+  margin-bottom: 24px;
+}
+
+.buscar-pedidos {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.buscar-pedidos .campo {
+  flex: 1;
+  max-width: 520px;
+  margin: 0;
+}
+
+.buscar-pedidos .btn,
+.buscar-pedidos .enlace {
+  margin-top: 22px;
+  height: 44px;
+}
+
+.tabla-desliza {
+  overflow-x: auto;
+}
+
+.tabla-pedidos {
+  width: 100%;
+}
+
+.tabla-pedidos.cargando {
+  opacity: .5;
+}
+
+.pie-tabla .paginas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.volver-pedidos {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.cabeza-pedido {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cabeza-pedido h1 {
+  margin: 4px 0;
+}
+
+/* Prendas, cliente y entrega a la izquierda; pago y botones a la derecha */
+.detalle-pedido {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 32px;
+  align-items: start;
+}
+
+.detalle-pedido h2 {
+  margin-bottom: 16px;
+}
+
+.detalle-pedido .cabeza h2 {
+  margin-bottom: 0;
+}
+
+.prendas-pedido {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prendas-pedido li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.datos-pago {
+  grid-template-columns: 120px 1fr;
+  margin-top: 16px;
+}
+
+.bloque-chico {
+  display: block;
+  margin-top: 2px;
+}
+
+.pagos-anteriores {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-linea);
+}
+
+.pagos-anteriores ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.pagos-anteriores li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+}
+
+.motivo-cancelacion {
+  border: 1px solid var(--color-error-fondo);
+  background: var(--color-error-fondo);
+}
+
+.acciones-pedido {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acciones-pedido .btn {
+  width: 100%;
+}
+
+.acciones-pedido .caja.cobrar {
+  margin: 0;
+  border: 1px solid var(--color-linea);
+}
+
+.acciones-pedido .cobrar .folio {
+  font-size: 30px;
+}
+
+.acciones-pedido .cancelar-pedido {
+  align-self: center;
+  margin-top: 8px;
+}
+
+.modal .resumen-modal {
+  grid-template-columns: 110px 1fr;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--color-fondo-gris);
+}
+
+.modal .campo {
+  margin-top: 16px;
+}
+
+.modal .campo textarea {
+  width: 100%;
+}
+
+.campo.error textarea {
+  border-color: var(--color-error);
+}
+
+.modal .aviso {
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .detalle-pedido {
+    grid-template-columns: 1fr;
+  }
+
+  .buscar-pedidos {
+    flex-wrap: wrap;
+  }
+}

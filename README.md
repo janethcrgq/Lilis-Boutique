@@ -40,7 +40,7 @@ Variables del `.env`:
 Pruebas:
 
 ```bash
-npm test          # pruebas unitarias (48)
+npm test          # pruebas unitarias (74)
 npm run test:e2e  # prueba e2e (necesita la base de datos)
 ```
 
@@ -89,6 +89,8 @@ Panel de la boutique (piden sesión de la Dueña o la Vendedora):
 
 | Ruta                       | Pantalla                                   |
 |----------------------------|--------------------------------------------|
+| `/panel/pedidos`           | Pedidos: lista, búsqueda y pestañas        |
+| `/panel/pedidos/:id`       | Detalle: aprobar/rechazar pago, cobrar y entregar, entregar, cancelar |
 | `/panel/pagos`             | Aprobar transferencias y cobrar con folio  |
 | `/panel/reporte`           | Reporte de ingresos (solo la Dueña)        |
 | `/panel/catalogo`          | Catálogo de productos (solo la Dueña)      |

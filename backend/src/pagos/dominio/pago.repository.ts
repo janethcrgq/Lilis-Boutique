@@ -6,8 +6,13 @@ export interface PagoRepository {
   buscarPorFolio(folio: string): Promise<Pago | null>;
   listarTransferenciasPendientes(): Promise<Pago[]>;
   crear(idPedido: number, metodo: FormaPago, monto: number): Promise<Pago>;
+  // Lanza PedidoCambioError si el pago ya no estaba PENDIENTE.
   aprobar(idPago: number, tarjeta?: DatosTarjeta): Promise<Pago>;
   rechazar(idPago: number, tarjeta: DatosTarjeta): Promise<Pago>;
+  // Administrar Pedidos 2.2.3: el pago queda RECHAZADO con su motivo y se crea
+  // uno nuevo PENDIENTE por el mismo monto. Regresa el nuevo; lanza
+  // PedidoCambioError si el pago ya no estaba PENDIENTE.
+  rechazarTransferencia(idPago: number, motivo: string): Promise<Pago>;
   cancelar(idPago: number): Promise<void>;
   registrarComprobante(
     idPago: number,

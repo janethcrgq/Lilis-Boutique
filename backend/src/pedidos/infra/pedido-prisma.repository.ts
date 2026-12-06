@@ -132,8 +132,17 @@ export class PedidoPrismaRepository implements PedidoRepository {
   }
 
   // 2.2.10: se cancela el pedido y las unidades regresan al inventario.
-  async cancelar(idPedido: number): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
+  // Solo si sigue PENDIENTE_DE_PAGO: si la boutique aprobo el pago justo
+  // antes, no se cancela.
+  async cancelar(idPedido: number, motivo: string): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.pedido.updateMany({
+        where: { idPedido, estadoPedido: 'PENDIENTE_DE_PAGO' },
+        data: { estadoPedido: 'CANCELADO', motivoCancelacion: motivo },
+      });
+      if (count === 0) {
+        return false;
+      }
       const detalles = await tx.detallePedido.findMany({ where: { idPedido } });
       for (const d of detalles) {
         await tx.varianteProducto.update({
@@ -145,10 +154,7 @@ export class PedidoPrismaRepository implements PedidoRepository {
         where: { idPedido, estadoPago: 'PENDIENTE' },
         data: { estadoPago: 'CANCELADO' },
       });
-      await tx.pedido.update({
-        where: { idPedido },
-        data: { estadoPedido: 'CANCELADO' },
-      });
+      return true;
     });
   }
 }
