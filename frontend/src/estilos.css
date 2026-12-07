@@ -406,10 +406,14 @@ h3,
 
 /* ========== 6. Prendas ========== */
 
-/* Cuadro de la foto (o del dibujo mientras no hay fotos). Lo pinta foto() */
+/* Cuadro de la foto (o del dibujo mientras no hay fotos). Lo pinta foto().
+   La celda mide lo mismo que el cuadro para que la foto no crezca a su
+   tamaño original y tape lo que va debajo (vista previa del producto). */
 .foto {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
+  overflow: hidden;
   background: linear-gradient(160deg, #F4F1FA, #E3DCF2);
   color: #8C7AB6;
 }
