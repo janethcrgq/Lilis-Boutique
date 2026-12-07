@@ -29,8 +29,13 @@ export class SinExistenciaError extends ConflictoError {
     color: string,
     disponibles: number,
   ) {
-    super(
-      `Solo quedan ${disponibles} piezas de ${nombre} talla ${talla} color ${color}`,
-    );
+    super(mensajeSinExistencia(`${nombre} talla ${talla} color ${color}`, disponibles));
   }
+}
+
+// Singular o plural segun lo que quede.
+function mensajeSinExistencia(prenda: string, disponibles: number): string {
+  if (disponibles <= 0) return `Ya no quedan piezas de ${prenda}`;
+  if (disponibles === 1) return `Solo queda 1 pieza de ${prenda}`;
+  return `Solo quedan ${disponibles} piezas de ${prenda}`;
 }

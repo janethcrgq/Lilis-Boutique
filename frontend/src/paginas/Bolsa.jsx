@@ -9,10 +9,11 @@ import { useSesion } from '../lib/sesion.jsx';
 import { Avisos, Foto, Icono, PesosGrande, useAvisos, useTitulo } from '../componentes/Comunes.jsx';
 import { PaginaClienta } from '../componentes/Plantilla.jsx';
 
-// El servidor responde "Solo quedan N piezas de <nombre> talla <talla> color <color>".
+// El servidor responde "Solo quedan N piezas de ...", "Solo queda 1 pieza de ..."
+// o "Ya no quedan piezas de ...", siempre terminando en "<nombre> talla <talla> color <color>".
 // Regresa { idDetallePedido: piezas que si hay } con lo que ya se sabia.
 function marcarSinExistencia(carrito, sinExistencia, mensaje) {
-  const hay = Number((mensaje.match(/Solo quedan (\d+)/) || [])[1] || 0);
+  const hay = Number((mensaje.match(/Solo quedan? (\d+)/) || [])[1] || 0);
   const nuevo = { ...sinExistencia };
   carrito.detalles.forEach((d) => {
     if (mensaje.endsWith(`${d.nombre} talla ${d.talla} color ${d.color}`)) {
