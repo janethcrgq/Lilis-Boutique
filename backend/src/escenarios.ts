@@ -145,12 +145,9 @@ async function main(): Promise<void> {
 
   await escenario(
     '7. Recoger y pagar en boutique',
-    'Sofia deja 1 vestido, lo recoge en la tienda y Liliana le cobra con el folio.',
+    'Sofia se lleva el ultimo vestido, lo recoge en la tienda y Liliana le cobra con el folio.',
     async () => {
-      const c = await carrito.verCarrito(sofia);
-      await carrito.cambiarCantidad(sofia, c!.detalles[0].idDetallePedido, {
-        cantidad: 1,
-      });
+      await carrito.agregarPrenda(sofia, { idVariante: vestido, cantidad: 1 });
       await carrito.procederAlPago(sofia);
       const r = await pedidos.confirmar(sofia, {
         metodoEntrega: 'RECOGER_EN_BOUTIQUE',
