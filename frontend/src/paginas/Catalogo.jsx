@@ -181,11 +181,13 @@ export default function Catalogo() {
         {productos.map((p) => {
           const estado = selecciones[p.idProducto] || {};
           const elegida = varianteDe(p, estado.talla, estado.color);
-          const disponibles = elegida ? elegida.disponibles : p.variantes.reduce((suma, v) => suma + v.disponibles, 0);
+          const totalProducto = p.variantes.reduce((suma, v) => suma + v.disponibles, 0);
+          const disponibles = elegida ? elegida.disponibles : totalProducto;
           let textoExistencia = `${disponibles} disponibles`;
           if (disponibles === 1) textoExistencia = 'Solo queda 1';
           if (disponibles === 0) textoExistencia = 'Agotado';
-          const ultimaPieza = !elegida && disponibles === 1;
+          // El sello va con el total del producto, aunque ya haya talla y color elegidos.
+          const ultimaPieza = totalProducto === 1;
           // La foto del color elegido; si no tiene, la primera que haya.
           const conFoto =
             p.variantes.find((v) => v.imagenURL && v.color === estado.color) || p.variantes.find((v) => v.imagenURL);
@@ -214,7 +216,7 @@ export default function Catalogo() {
                 {coloresDe(p).map((c) => (
                   <span
                     key={c}
-                    className={`color ${estado.color === c ? 'sel' : ''}`}
+                    className={`color ${hayDe(p, 'color', c) ? '' : 'agotado'} ${estado.color === c ? 'sel' : ''}`}
                     style={{ background: COLORES[c] || '#BDBDBD' }}
                     title={c}
                     onClick={() => seleccionar(p.idProducto, 'color', c)}
