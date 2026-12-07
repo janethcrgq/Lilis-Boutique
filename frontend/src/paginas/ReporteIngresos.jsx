@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { api } from '../lib/api.js';
+import { api, urlArchivo } from '../lib/api.js';
 import { pesos } from '../lib/formatos.js';
 import { Avisos, Icono, PesosGrande, useAvisos, useTitulo } from '../componentes/Comunes.jsx';
 import { PaginaPanel } from '../componentes/Plantilla.jsx';
@@ -85,35 +85,283 @@ function validarFechas(tipo, fecha, desde, hasta) {
   return { url: `/boutique/reportes/ingresos?tipo=rango&desde=${desde}&hasta=${hasta}` };
 }
 
-// Una barra por dia. Con pocos dias se pone el monto arriba de cada barra.
-function Grafica({ dias }) {
-  const tope = Math.max(...dias.map((d) => d.monto), 1);
-  const conMontos = dias.length <= 10;
+// ---------- Grafica de ingresos por dia ----------
+const ALTO = 150; // px que mide la barra del monto mas alto
+// De abajo hacia arriba: tarjeta, transferencia y pago en boutique.
+const APILADO = [['TARJETA', 1], ['TRANSFERENCIA', 2], ['CONTRA_ENTREGA', 3]];
+
+// 1234 -> 1500, para que el eje tenga numeros redondos
+function topeRedondo(n) {
+  if (n <= 0) return 1000;
+  const base = 10 ** Math.floor(Math.log10(n));
+  return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((m) => m * base >= n) * base;
+}
+
+function pesosCortos(n) {
+  return `$${Math.round(n).toLocaleString('es-MX')}`;
+}
+
+function piezasTexto(n) {
+  return n === 1 ? '1 pieza' : `${n} piezas`;
+}
+
+function pedidosTexto(n) {
+  return n === 1 ? '1 pedido' : `${n} pedidos`;
+}
+
+// Una barra por dia, partida por forma de pago, con el eje en pesos.
+// Con pocos dias se pone el monto arriba de cada barra y los pedidos abajo.
+function Grafica({ dias, total }) {
+  const tope = topeRedondo(Math.max(...dias.map((d) => d.monto)));
+  const marcas = [0, 0.25, 0.5, 0.75, 1].map((f) => f * tope);
+  const pocos = dias.length <= 10;
   // Con muchos dias (o en el celular) solo se pone la etiqueta de algunos.
   const caben = window.innerWidth < 560 ? 8 : 31;
   const cada = Math.ceil(dias.length / caben);
+  const mejor = dias.reduce((a, b) => (b.monto > a.monto ? b : a));
+  const conVentas = dias.filter((d) => d.monto > 0).length;
+  const conNombre = dias.length <= 7;
+
+  function detalle(d) {
+    const partes = APILADO.filter(([f]) => d.porForma[f] > 0).map(([f]) => `${FORMAS[f]}: ${pesos(d.porForma[f])}`);
+    return [`${etiquetaDia(d.fecha, true)} · ${pesos(d.monto)} · ${pedidosTexto(d.pedidos)}`, ...partes].join('\n');
+  }
+
   return (
     <>
-      <div className="grafica">
-        {dias.map((d) =>
-          d.monto === 0 ? (
-            <div key={d.fecha}>
-              <i className="cero"></i>
-            </div>
-          ) : (
-            <div key={d.fecha} title={`${d.fecha}: ${pesos(d.monto)}`}>
-              {conMontos && <b>{Math.round(d.monto).toLocaleString('es-MX')}</b>}
-              <i style={{ height: Math.max(2, Math.round((d.monto / tope) * 150)) }}></i>
-            </div>
-          ),
-        )}
+      <div className="grafica-marco">
+        <div className="grafica">
+          {marcas.map((v) => (
+            <span key={v} className="guia" style={{ bottom: (v / tope) * ALTO }}>
+              <em>{pesosCortos(v)}</em>
+            </span>
+          ))}
+          {dias.map((d) =>
+            d.monto === 0 ? (
+              <div key={d.fecha} title={`${etiquetaDia(d.fecha, true)} · sin ingresos`}>
+                <i className="cero"></i>
+              </div>
+            ) : (
+              <div key={d.fecha} title={detalle(d)} className={d === mejor && dias.length > 1 ? 'mejor' : undefined}>
+                {(pocos || d === mejor) && <b>{Math.round(d.monto).toLocaleString('es-MX')}</b>}
+                {[...APILADO].reverse().map(([f, tono]) =>
+                  d.porForma[f] > 0 ? (
+                    <i key={f} className={`tono-${tono}`} style={{ height: Math.max(2, Math.round((d.porForma[f] / tope) * ALTO)) }}></i>
+                  ) : null,
+                )}
+              </div>
+            ),
+          )}
+        </div>
+        <div className="ejes">
+          {dias.map((d, i) => (
+            <span key={d.fecha}>
+              {i % cada === 0 ? etiquetaDia(d.fecha, conNombre) : ''}
+              {pocos && <small>{d.pedidos > 0 ? pedidosTexto(d.pedidos) : '—'}</small>}
+            </span>
+          ))}
+        </div>
       </div>
-      <div className="ejes">
-        {dias.map((d, i) => (
-          <span key={d.fecha}>{i % cada === 0 ? etiquetaDia(d.fecha, dias.length <= 7) : ''}</span>
+
+      <div className="leyenda">
+        {APILADO.map(([f, tono]) => (
+          <span key={f}>
+            <i className={`tono-${tono}`}></i>
+            {FORMAS[f]}
+          </span>
         ))}
       </div>
+
+      {dias.length > 1 && (
+        <div className="resumen-grafica">
+          <div>
+            <p className="rotulo">Mejor día</p>
+            <p>
+              {etiquetaDia(mejor.fecha, true)} · <span className="mono">{pesos(mejor.monto)}</span>
+            </p>
+            <p className="meta">{pedidosTexto(mejor.pedidos)}</p>
+          </div>
+          <div>
+            <p className="rotulo">Promedio por día</p>
+            <p className="mono">{pesos(total / dias.length)}</p>
+            <p className="meta">Contando los días sin ventas</p>
+          </div>
+          <div>
+            <p className="rotulo">Días con ventas</p>
+            <p>
+              {conVentas} de {dias.length}
+            </p>
+            <p className="meta">{dias.length - conVentas} sin ingresos</p>
+          </div>
+        </div>
+      )}
     </>
+  );
+}
+
+// ---------- Clientas frecuentes ----------
+// Se pueden ordenar por las veces que compraron o por lo que gastaron:
+// 10 compras de $100 no es lo mismo que 3 de $500.
+function ClientasFrecuentes({ clientas }) {
+  const [orden, setOrden] = useState('gasto');
+  const lista = [...clientas]
+    .sort((a, b) =>
+      orden === 'veces' ? b.pedidos - a.pedidos || b.gastado - a.gastado : b.gastado - a.gastado || b.pedidos - a.pedidos,
+    )
+    .slice(0, 5);
+  return (
+    <div className="caja">
+      <div className="cabeza">
+        <h2>Clientas frecuentes</h2>
+        <div className="seg chico">
+          {[
+            ['gasto', 'Más gasto'],
+            ['veces', 'Más veces'],
+          ].map(([valor, texto]) => (
+            <button key={valor} type="button" className={orden === valor ? 'sel' : undefined} onClick={() => setOrden(valor)}>
+              {texto}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="desliza">
+      <table className="tabla-pedidos tabla-clientas">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Clienta</th>
+            <th className="der">Compras</th>
+            <th className="der">Gastó</th>
+            <th className="der">Promedio por compra</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lista.map((c, i) => (
+            <tr key={c.idCliente}>
+              <td className="mono">{i + 1}</td>
+              <td>{c.clienta}</td>
+              <td className={orden === 'veces' ? 'mono der fuerte' : 'mono der'}>{c.pedidos}</td>
+              <td className={orden === 'gasto' ? 'mono der fuerte' : 'mono der'}>{pesos(c.gastado)}</td>
+              <td className="mono der">{pesos(c.promedio)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+      <p className="meta">
+        {clientas.length === 1 ? '1 clienta compró' : `${clientas.length} clientas compraron`} en este periodo
+        {clientas.length > 5 ? '; se muestran las 5 primeras.' : '.'}
+      </p>
+    </div>
+  );
+}
+
+// ---------- Categorias y tallas mas vendidas ----------
+function Ranking({ titulo, filas }) {
+  const tope = Math.max(...filas.map((f) => f.piezas), 1);
+  return (
+    <div className="caja">
+      <div className="cabeza">
+        <h2>{titulo}</h2>
+        <span className="meta">Piezas vendidas</span>
+      </div>
+      {filas.map((f) => (
+        <div key={f.nombre}>
+          <div className="fila">
+            <span>{f.nombre}</span>
+            <span className="mono">
+              {piezasTexto(f.piezas)}
+              {f.monto !== undefined && ` · ${pesos(f.monto)}`}
+            </span>
+          </div>
+          <div className="barra-h">
+            <i style={{ width: `${(f.piezas / tope) * 100}%` }}></i>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---------- Pedidos que todavia no se pagan ----------
+function SinPagar({ pedidos }) {
+  const porCobrar = pedidos.reduce((suma, p) => suma + p.total, 0);
+  return (
+    <div className="caja">
+      <div className="cabeza">
+        <h2>Clientas que todavía no pagan</h2>
+        <span className="meta">
+          {pedidos.length > 0 ? `${pedidosTexto(pedidos.length)} · ${pesos(porCobrar)} por cobrar` : 'Al día de hoy'}
+        </span>
+      </div>
+      {pedidos.length === 0 ? (
+        <p className="meta">Ninguna clienta tiene pagos pendientes en este momento.</p>
+      ) : (
+        <>
+          <table className="tabla-pedidos">
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Clienta</th>
+                <th>Forma de pago</th>
+                <th>Fecha límite</th>
+                <th>Estado</th>
+                <th className="der">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pedidos.map((p) => (
+                <tr key={p.idPedido}>
+                  <td className="mono">
+                    <Link to={`/panel/pedidos/${p.idPedido}`}>{p.folio}</Link>
+                  </td>
+                  <td>{p.clienta}</td>
+                  <td>{FORMAS[p.formaPago] || '—'}</td>
+                  <td>{p.fechaLimitePago ? fechaHora(p.fechaLimitePago) : '—'}</td>
+                  <td>
+                    {p.subioComprobante ? (
+                      <span className="estado revision">Comprobante por revisar</span>
+                    ) : (
+                      <span className="estado pendiente">Sin pagar</span>
+                    )}
+                  </td>
+                  <td className="mono der">{pesos(p.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="tarjetas-pedidos">
+            {pedidos.map((p) => (
+              <div className="caja" key={p.idPedido}>
+                <div className="fila">
+                  <Link className="mono" to={`/panel/pedidos/${p.idPedido}`}>
+                    {p.folio}
+                  </Link>
+                  <span className="mono">{pesos(p.total)}</span>
+                </div>
+                <div className="fila meta">
+                  <span>{p.clienta}</span>
+                  <span>{p.subioComprobante ? 'Comprobante por revisar' : 'Sin pagar'}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="meta">No cuentan en el total de ingresos hasta que se apruebe su pago.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Solo las transferencias traen captura.
+function Comprobante({ pedido }) {
+  if (pedido.formaPago !== 'TRANSFERENCIA' || !pedido.comprobanteURL) {
+    return '—';
+  }
+  return (
+    <a className="enlace sub-r" href={urlArchivo(pedido.comprobanteURL)} target="_blank" rel="noopener noreferrer">
+      Ver captura
+    </a>
   );
 }
 
@@ -353,8 +601,18 @@ export default function ReporteIngresos() {
                     <h2>Ingresos por día</h2>
                     <span className="meta">En pesos</span>
                   </div>
-                  <Grafica dias={r.porDia} />
+                  <Grafica dias={r.porDia} total={r.total} />
                 </div>
+
+                <div className="par">
+                  <Ranking
+                    titulo="Categorías más vendidas"
+                    filas={r.categorias.map((c) => ({ nombre: c.categoria, piezas: c.piezas, monto: c.monto }))}
+                  />
+                  <Ranking titulo="Tallas más vendidas" filas={r.tallas.map((t) => ({ nombre: t.talla, piezas: t.piezas }))} />
+                </div>
+
+                <ClientasFrecuentes clientas={r.clientas} />
 
                 <div className="caja">
                   <div className="cabeza">
@@ -369,17 +627,23 @@ export default function ReporteIngresos() {
                         <th>Clienta</th>
                         <th>Forma de pago</th>
                         <th>Entrega</th>
+                        <th>Comprobante</th>
                         <th className="der">Monto</th>
                       </tr>
                     </thead>
                     <tbody>
                       {r.pedidos.map((p) => (
                         <tr key={p.folio}>
-                          <td className="mono">{p.folio}</td>
+                          <td className="mono">
+                            <Link to={`/panel/pedidos/${p.idPedido}`}>{p.folio}</Link>
+                          </td>
                           <td>{fechaHora(p.fechaAprobacion)}</td>
                           <td>{p.clienta}</td>
                           <td>{FORMAS[p.formaPago]}</td>
                           <td>{ENTREGAS[p.metodoEntrega] || '—'}</td>
+                          <td>
+                            <Comprobante pedido={p} />
+                          </td>
                           <td className="mono der">{pesos(p.monto)}</td>
                         </tr>
                       ))}
@@ -401,6 +665,12 @@ export default function ReporteIngresos() {
                           <span>{FORMAS[p.formaPago]}</span>
                           <span>{ENTREGAS[p.metodoEntrega] || '—'}</span>
                         </div>
+                        {p.comprobanteURL && (
+                          <div className="fila meta">
+                            <span>Comprobante</span>
+                            <Comprobante pedido={p} />
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -420,6 +690,8 @@ export default function ReporteIngresos() {
                 </div>
               </div>
             )}
+
+            <SinPagar pedidos={r.sinPagar} />
           </div>
         )}
       </section>

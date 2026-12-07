@@ -1658,6 +1658,125 @@ td {
   color: var(--color-gris);
 }
 
+/* Espacio a la izquierda para los montos del eje */
+.grafica-marco {
+  padding-left: 64px;
+}
+
+.grafica {
+  position: relative;
+}
+
+/* Lineas guia con su monto ($0, $500, $1,000...) */
+.grafica .guia {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--color-linea);
+}
+
+.grafica .guia em {
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  font-family: var(--letra-numeros);
+  font-size: 10px;
+  font-style: normal;
+  color: var(--color-gris);
+}
+
+.grafica div {
+  position: relative;
+  z-index: 1;
+}
+
+.grafica i.tono-2,
+.leyenda i.tono-2 {
+  background: #A98BD8;
+}
+
+.grafica i.tono-3,
+.leyenda i.tono-3 {
+  background: #D3C4EE;
+}
+
+/* El dia que mas se vendio lleva su monto aunque sean muchos dias */
+.grafica .mejor b {
+  color: var(--color-morado);
+  font-weight: 700;
+}
+
+/* Pedidos del dia abajo de la fecha (dia y semana) */
+.ejes small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  color: var(--color-gris-claro);
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--color-gris);
+}
+
+.leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leyenda i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: var(--color-morado-claro);
+}
+
+/* Mejor dia, promedio por dia y dias con ventas */
+.resumen-grafica {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-linea);
+}
+
+.resumen-grafica p {
+  margin: 2px 0;
+}
+
+/* Selector "Mas gasto / Mas veces" de clientas frecuentes */
+.seg.chico button {
+  padding: 6px 12px;
+  font-size: 11px;
+}
+
+.cabeza:has(.seg) {
+  align-items: center;
+}
+
+/* El folio abre el detalle del pedido en el panel */
+.caja td a.mono,
+.caja td.mono a,
+.tarjetas-pedidos a.mono {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--color-morado);
+}
+
+.tabla-clientas td.fuerte {
+  font-weight: 700;
+}
+
+.sin-ingresos + .caja {
+  margin-top: 24px;
+}
+
 td.der,
 th.der {
   text-align: right;
@@ -1690,6 +1809,11 @@ th.der {
 }
 
 @media (max-width: 900px) {
+  .resumen-grafica {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
   .kpis,
   .par {
     grid-template-columns: 1fr;
@@ -1717,8 +1841,27 @@ th.der {
     display: none;
   }
 
+  /* La de clientas es chica, se queda como tabla (sin la columna #) */
+  .tabla-pedidos.tabla-clientas {
+    display: table;
+    font-size: 12px;
+  }
+
+  .tabla-clientas th:first-child,
+  .tabla-clientas td:first-child {
+    display: none;
+  }
+
+  .desliza {
+    overflow-x: auto;
+  }
+
   .tarjetas-pedidos {
     display: block;
+  }
+
+  .grafica-marco {
+    padding-left: 48px;
   }
 }
 

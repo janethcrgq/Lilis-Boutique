@@ -1,7 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
+  CategoriaVendida,
+  ClientaFrecuente,
   FormaPago,
+  IngresoPorDia,
   PagoDelReporte,
+  TallaVendida,
   ReporteIngresos,
   TipoPeriodo,
 } from './dominio/entidades';
@@ -56,7 +60,10 @@ export class ReportesService {
     const inicio = new Date(primerDia + DESFASE);
     const fin = new Date(ultimoDia + DIA + DESFASE - 1);
     const pagos = await this.repo.pagosAprobadosEntre(inicio, fin);
-    return this.armarReporte(tipo, primerDia, ultimoDia, pagos);
+    const reporte = this.armarReporte(tipo, primerDia, ultimoDia, pagos);
+    // Lo que falta por cobrar es de hoy, no depende del periodo elegido.
+    reporte.sinPagar = await this.repo.pedidosSinPagar();
+    return reporte;
   }
 
   // Paso 5 y 2.2.1: el dia completo, la semana de lunes a domingo
@@ -127,12 +134,19 @@ export class ReportesService {
       return { forma, monto: redondear(monto), porcentaje };
     });
 
-    const porDia: { fecha: string; monto: number }[] = [];
+    // Cada dia con lo que entro por cada forma de pago (barras apiladas).
+    const porDia: IngresoPorDia[] = [];
     for (let dia = primerDia; dia <= ultimoDia; dia += DIA) {
-      const monto = pagos
-        .filter((p) => diaDe(p.fechaAprobacion) === dia)
-        .reduce((suma, p) => suma + p.monto, 0);
-      porDia.push({ fecha: textoDe(dia), monto: redondear(monto) });
+      const delDia = pagos.filter((p) => diaDe(p.fechaAprobacion) === dia);
+      const porForma = { TARJETA: 0, TRANSFERENCIA: 0, CONTRA_ENTREGA: 0 };
+      for (const p of delDia) {
+        porForma[p.formaPago] += p.monto;
+      }
+      for (const forma of FORMAS) {
+        porForma[forma] = redondear(porForma[forma]);
+      }
+      const monto = delDia.reduce((suma, p) => suma + p.monto, 0);
+      porDia.push({ fecha: textoDe(dia), monto: redondear(monto), pedidos: delDia.length, porForma });
     }
 
     return {
@@ -147,6 +161,52 @@ export class ReportesService {
       porFormaPago,
       porDia,
       pedidos: pagos,
+      clientas: this.clientasFrecuentes(pagos),
+      ...this.masVendido(pagos),
+      sinPagar: [],
+    };
+  }
+
+  // Cuantas veces compro cada clienta y cuanto gasto. Se manda ordenado por
+  // lo que gasto; la pantalla deja reordenar por numero de compras.
+  private clientasFrecuentes(pagos: PagoDelReporte[]): ClientaFrecuente[] {
+    const clientas = new Map<number, ClientaFrecuente>();
+    for (const p of pagos) {
+      const c = clientas.get(p.idCliente) ?? {
+        idCliente: p.idCliente,
+        clienta: p.clienta,
+        pedidos: 0,
+        gastado: 0,
+        promedio: 0,
+      };
+      c.pedidos += 1;
+      c.gastado += p.monto;
+      clientas.set(p.idCliente, c);
+    }
+    return [...clientas.values()]
+      .map((c) => ({ ...c, gastado: redondear(c.gastado), promedio: redondear(c.gastado / c.pedidos) }))
+      .sort((a, b) => b.gastado - a.gastado || b.pedidos - a.pedidos);
+  }
+
+  // Piezas vendidas por categoria y por talla en los pedidos pagados.
+  private masVendido(pagos: PagoDelReporte[]): { categorias: CategoriaVendida[]; tallas: TallaVendida[] } {
+    const categorias = new Map<string, CategoriaVendida>();
+    const tallas = new Map<string, TallaVendida>();
+    for (const prenda of pagos.flatMap((p) => p.prendas)) {
+      const c = categorias.get(prenda.categoria) ?? { categoria: prenda.categoria, piezas: 0, monto: 0 };
+      c.piezas += prenda.cantidad;
+      c.monto += prenda.importe;
+      categorias.set(prenda.categoria, c);
+
+      const t = tallas.get(prenda.talla) ?? { talla: prenda.talla, piezas: 0 };
+      t.piezas += prenda.cantidad;
+      tallas.set(prenda.talla, t);
+    }
+    return {
+      categorias: [...categorias.values()]
+        .map((c) => ({ ...c, monto: redondear(c.monto) }))
+        .sort((a, b) => b.piezas - a.piezas || b.monto - a.monto),
+      tallas: [...tallas.values()].sort((a, b) => b.piezas - a.piezas),
     };
   }
 }
