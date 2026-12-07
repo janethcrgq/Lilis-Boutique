@@ -98,7 +98,7 @@ export default function Catalogo() {
     limpiarAvisos();
     // Para agregar a la bolsa hay que iniciar sesion; despues regresa aqui.
     if (!usuario) {
-      navegar(`/iniciar-sesion?volver=${encodeURIComponent(pathname + search)}`);
+      navegar(`/iniciar-sesion?volver=${encodeURIComponent(pathname + search)}`, { state: { pideSesion: true } });
       return;
     }
     if (usuario.rol !== 'CLIENTE') {

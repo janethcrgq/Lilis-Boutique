@@ -63,7 +63,10 @@ export async function api(metodo, url, datos) {
       mensaje = mensaje.join('. ');
     }
     // El token ya vencio (o lo cambiaron): se cierra la sesion en la pagina.
-    if (respuesta.status === 401 && sesion && url !== '/sesion') {
+    // Menos al iniciar sesion: ahi un 401 son credenciales incorrectas, no un
+    // token vencido, y la sesion que ya hubiera se deja como esta.
+    const esIniciarSesion = metodo === 'POST' && url === '/sesion';
+    if (respuesta.status === 401 && sesion && !esIniciarSesion) {
       borrarSesion();
       window.dispatchEvent(new Event(EVENTO_SESION_TERMINADA));
     }

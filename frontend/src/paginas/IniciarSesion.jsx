@@ -1,7 +1,9 @@
 // C2 Iniciar Sesion: la clienta o el personal entra con su correo y contrasenia.
 // /iniciar-sesion?volver=/bolsa regresa a donde iba despues de entrar.
+// state.pideSesion: llego porque la pantalla o la accion pedian sesion (2.2.1),
+// no porque eligio "Iniciar sesión" en la cabecera.
 import { useRef, useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { inicioDe, useSesion } from '../lib/sesion.jsx';
 import { Avisos, Icono, useAvisos, useTitulo } from '../componentes/Comunes.jsx';
 import { PaginaClienta } from '../componentes/Plantilla.jsx';
@@ -25,6 +27,7 @@ export default function IniciarSesion() {
   const campoCorreo = useRef(null);
   const campoContrasenia = useRef(null);
   const volver = destinoSeguro(params.get('volver'));
+  const pideSesion = Boolean(useLocation().state?.pideSesion);
 
   // Si ya tiene sesion no tiene caso ver esta pantalla.
   if (usuario && !entrando) {
@@ -75,7 +78,7 @@ export default function IniciarSesion() {
       <div className="inicio-sesion">
         <h1>Iniciar sesión</h1>
         <p className="sub">
-          {volver ? 'Para continuar entra con tu cuenta.' : 'Entra con tu correo y contraseña para comprar y ver tus pedidos.'}
+          {pideSesion ? 'Para continuar entra con tu cuenta.' : 'Entra con tu correo y contraseña para comprar y ver tus pedidos.'}
         </p>
         <Avisos aviso={aviso} />
 

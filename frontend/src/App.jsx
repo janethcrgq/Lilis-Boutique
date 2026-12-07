@@ -24,7 +24,9 @@ function ConSesion({ para, children }) {
   const { pathname, search } = useLocation();
 
   if (!usuario) {
-    return <Navigate to={`/iniciar-sesion?volver=${encodeURIComponent(pathname + search)}`} replace />;
+    return (
+      <Navigate to={`/iniciar-sesion?volver=${encodeURIComponent(pathname + search)}`} state={{ pideSesion: true }} replace />
+    );
   }
   const sirve = para === 'personal' ? esPersonal(usuario) : usuario.rol === 'CLIENTE';
   if (!sirve) {
